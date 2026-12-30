@@ -24,9 +24,32 @@ public:
 
     void setCoefficients(const Coefficients& coefficients) noexcept {
         coefficients_ = coefficients;
+        targetCoefficients_ = coefficients;
+        remainingSamples_ = 0;
+    }
+
+    // Interpolate coefficients over a short fixed interval when changing amp
+    // voices. This avoids a discontinuous filter retune at a block boundary.
+    void setCoefficientsSmoothed(const Coefficients& coefficients,
+                                 int smoothingSamples) noexcept {
+        if (smoothingSamples <= 1) {
+            setCoefficients(coefficients);
+            return;
+        }
+        targetCoefficients_ = coefficients;
+        const float inverse = 1.0f / static_cast<float>(smoothingSamples);
+        step_ = {
+            (targetCoefficients_.b0 - coefficients_.b0) * inverse,
+            (targetCoefficients_.b1 - coefficients_.b1) * inverse,
+            (targetCoefficients_.b2 - coefficients_.b2) * inverse,
+            (targetCoefficients_.a1 - coefficients_.a1) * inverse,
+            (targetCoefficients_.a2 - coefficients_.a2) * inverse
+        };
+        remainingSamples_ = smoothingSamples;
     }
 
     [[nodiscard]] float processSample(float input) noexcept {
+        advanceCoefficients();
         if (!std::isfinite(input)) {
             reset();
             return 0.0f;
@@ -62,6 +85,17 @@ public:
     }
 
 private:
+    void advanceCoefficients() noexcept {
+        if (remainingSamples_ <= 0) return;
+        coefficients_.b0 += step_.b0;
+        coefficients_.b1 += step_.b1;
+        coefficients_.b2 += step_.b2;
+        coefficients_.a1 += step_.a1;
+        coefficients_.a2 += step_.a2;
+        if (--remainingSamples_ == 0)
+            coefficients_ = targetCoefficients_;
+    }
+
     enum class Type { LowPass, HighPass, Peak };
 
     static Coefficients design(double sampleRate, float frequencyHz, float q,
@@ -119,6 +153,9 @@ private:
     }
 
     Coefficients coefficients_{};
+    Coefficients targetCoefficients_{};
+    Coefficients step_{};
+    int remainingSamples_ = 0;
     float z1_ = 0.0f;
     float z2_ = 0.0f;
 };
