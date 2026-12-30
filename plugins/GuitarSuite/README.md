@@ -5,14 +5,15 @@ Guitar Suite targets the official inMusic MPC Plugin Builder SDK 1.2 and standal
 ## Current signal path
 
 1. Stereo input trim with smoothed gain.
-2. Input high-pass and preamp bandwidth filtering.
-3. 2x oversampled nonlinear preamp stage with three selectable generic curves: symmetric tanh, asymmetric tanh and firmer rational soft clipping.
-4. Optional second cascaded waveshaping stage, also inside the 2x oversampled block.
-5. Envelope-based supply-sag approximation with attack/release behaviour.
-6. Output low-pass and broad bass/mid/treble amp tone controls.
-7. Dedicated cabinet-tone shaping: speaker-band high/low cuts, body and presence filters.
-8. Optional short 512-tap cabinet FIR response slot; identity by default and no bundled IR assets.
-9. Latency-aligned dry/wet Mix and smoothed Bypass.
+2. Adjustable hysteretic input noise gate with a smoothed attenuation floor.
+3. Input high-pass and preamp bandwidth filtering.
+4. 2x oversampled nonlinear preamp stage with three selectable generic curves: symmetric tanh, asymmetric tanh and firmer rational soft clipping.
+5. Optional second cascaded waveshaping stage, also inside the 2x oversampled block.
+6. Envelope-based supply-sag approximation with attack/release behaviour.
+7. Output low-pass and broad bass/mid/treble amp tone controls.
+8. Dedicated cabinet-tone shaping: speaker-band high/low cuts, body and presence filters.
+9. Optional short 512-tap cabinet FIR response slot; identity by default and no bundled IR assets.
+10. Latency-aligned dry/wet Mix and smoothed Bypass.
 
 The reported nonlinear-stage latency remains 15 host samples. Filter, curve and second-stage activation/Drive transitions are smoothed over approximately 15 ms. The plugin uses fixed DSP state and no dynamic allocation in the sample-processing path.
 
