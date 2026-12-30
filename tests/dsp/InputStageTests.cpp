@@ -216,6 +216,33 @@ int main() {
     if (!(peakRms > 1.30 && peakRms < 1.50))
         return fail("Biquad peaking EQ response test failed");
 
+    // Amp-voice filter retuning interpolates coefficients over 15 ms.
+    // Repeatedly move between widely separated responses and ensure the
+    // transition remains finite and bounded rather than producing a click spike.
+    Biquad smoothedFilter;
+    smoothedFilter.setCoefficients(Biquad::lowPass(48000.0, 12000.0f));
+    float previousSmoothed = 0.0f;
+    for (int n = 0; n < 512; ++n)
+        previousSmoothed = smoothedFilter.processSample(
+            0.4f * std::sin(2.0f * 3.14159265358979323846f * 900.0f *
+                            static_cast<float>(n) / 48000.0f));
+    smoothedFilter.setCoefficientsSmoothed(
+        Biquad::lowPass(48000.0, 700.0f), 720);
+    float maxTransitionStep = 0.0f;
+    for (int n = 0; n < 2400; ++n) {
+        const float inputSample = 0.4f * std::sin(
+            2.0f * 3.14159265358979323846f * 900.0f *
+            static_cast<float>(n + 512) / 48000.0f);
+        const float output = smoothedFilter.processSample(inputSample);
+        if (!std::isfinite(output) || std::abs(output) > 1.0f)
+            return fail("Biquad coefficient-smoothing stability test failed");
+        maxTransitionStep = std::max(maxTransitionStep,
+                                     std::abs(output - previousSmoothed));
+        previousSmoothed = output;
+    }
+    if (!(maxTransitionStep < 0.25f))
+        return fail("Biquad coefficient-smoothing transition-step test failed");
+
     Biquad invalidSafe;
     invalidSafe.setCoefficients(Biquad::lowPass(48000.0, 1200.0f));
     if (!near(invalidSafe.processSample(std::numeric_limits<float>::quiet_NaN()), 0.0f) ||
