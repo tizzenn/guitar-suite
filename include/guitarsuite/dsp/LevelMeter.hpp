@@ -6,8 +6,10 @@
 
 namespace guitarsuite::dsp {
 
-// Allocation-free peak/RMS telemetry for audio-path diagnostics and host UI.
+// Allocation-free peak/RMS telemetry for audio-path diagnostics.
 // Configure outside the per-sample loop; processing is bounded and noexcept.
+// The live values are audio-thread owned: publish snapshots through a
+// host-approved lock-free mechanism before reading them from another thread.
 class LevelMeter final {
 public:
     struct Settings {
