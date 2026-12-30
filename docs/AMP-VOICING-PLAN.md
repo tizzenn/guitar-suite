@@ -1,6 +1,6 @@
 # Electric Amp & Distortion Voicing Plan
 
-Status: product specification; not a claim that these amplifier voices are implemented or hardware-validated.
+Status: product specification. Initial parameter-set prototypes for the four metal voices and several classic voices now exist in `AmpVoicing.hpp`; they are not finished amp models, are not yet selectable in the MPC UI, and have not been hardware-validated.
 
 ## Product goal
 
@@ -19,7 +19,7 @@ These are original voicing targets, not copies or claims of affiliation with com
 | METAL-3 | Thrash Edge | Aggressive upper mids, dry punch, quick gate response and less low-end bloom. Classic thrash, speed metal, crossover and punk-metal. |
 | METAL-4 | Doom / Sludge | Thick low mids, slower-feeling compression, dense harmonics and optional fuzzy edge. Doom, sludge, stoner and massive single-note riffs; must not become an indistinct low-frequency wash. |
 
-Each voice must have its own gain structure, frequency shaping, dynamic response and power-stage behaviour. Merely changing EQ or gain on one shared saturator does not count as four models.
+Initial DSP parameter sets now exist for all four metal archetypes. Regression tests confirm that the four configurations produce measurably different responses through the current filtered-preamp prototype. At this stage the differences are primarily gain and filter voicing: they do not yet have independent circuit stages, power-stage dynamics or cabinet behaviour, so they must not be presented as four completed amp models. Each finished voice must ultimately have its own gain structure, frequency shaping, dynamic response and power-stage behaviour.
 
 ### Metal controls
 
@@ -56,7 +56,7 @@ The four metal voices are amplifier channels, not four arbitrary distortion peda
 - A clean boost / tight overdrive can reduce bass before the amp and push the front end.
 - Distortion character must be shaped by nonlinear stages and their filtering/dynamics, not by EQ alone.
 - Use oversampling/anti-alias filtering around nonlinear stages. Evaluate 2x and 4x on the actual MPC ARM target before selecting the production setting.
-- Keep dry/wet or parallel paths phase-aligned when used.
+- Keep dry/wet or parallel paths latency-aligned; measure and evaluate filter-induced phase response separately.
 - Cabinet and microphone IR selection is essential to finished high-gain sound; raw preamp output is not an acceptable final metal tone.
 - Add a noise gate only as a musical, controllable utility; do not hide hiss or instability with an aggressive default gate.
 
