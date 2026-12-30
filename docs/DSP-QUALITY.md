@@ -121,7 +121,7 @@ The `AmpPreamp` signal path now combines:
 - The existing 2x oversampled saturation primitive.
 - Post-stage low-pass filtering and three broad bass/mid/treble peaking controls.
 
-Its settings are bounded and its filter coefficients are configured at a block boundary, outside the per-sample processing loop. The sample path uses fixed state and no allocation. Regression coverage checks finite output, reset/silence stability and that a deliberately different voicing produces a measurable output change.
+Its settings are bounded and filter coefficients are designed/configured at a block boundary, outside the per-sample processing loop. Coefficient changes are then linearly interpolated over 15 ms in the sample path to reduce discontinuities when switching amp voices. The sample path uses fixed state and no allocation. Regression coverage checks finite output, reset/silence stability and that a deliberately different voicing produces a measurable output change.
 
 The MPC plugin wrapper now runs one `AmpPreamp` instance per channel. Its smoothed Drive parameter is passed per sample without recalculating filter coefficients in the audio loop; the oversampler supplies the 15-sample delayed dry signal used by Mix and Bypass. A regression test covers the dynamic-drive overload and dry-path latency. This is still only the first filtered preamp building block: it is not a complete amp model and has no dedicated power-stage dynamics, sag, cabinet IR or speaker interaction. The MPC SDK build and official validator must pass on this integration commit, and physical MPC Live II testing remains outstanding. The four metal voices must be built as genuinely different gain/dynamic/filter configurations and validated with reamping and listening, not just by assigning four EQ curves.
 
@@ -134,3 +134,8 @@ The `AmpVoicing.hpp` header now provides starting settings for Modern Tight, Mod
 ## Dynamic power-stage supply-sag prototype
 
 A fixed-state `PowerStageSag` stage now follows the 2x-oversampled preamp saturation. It tracks signal envelope with separately configured attack/release times and applies bounded, level-dependent gain reduction as a lightweight supply-droop approximation. Its coefficients are configured outside the sample loop; processing performs no allocation or locking. The stage is explicitly not a valve circuit, phase inverter, output transformer or speaker-load model. Tests cover sustained-load gain reduction, release recovery and non-finite input containment. The sag profiles are starting points and require level-matched listening and MPC ARM profiling.
+
+
+## Amp-voice transition smoothing
+
+The RBJ biquad now supports fixed-duration coefficient interpolation. AmpPreamp applies new filter targets over 15 ms, while the MPC wrapper smooths each voice's base Drive over 20 ms and keeps the user Drive control as a 0–200% multiplier. This avoids an abrupt filter/gain retune when selecting a different voice without running two complete amp chains in parallel. Regression tests exercise a large low-pass retune for bounded, finite output. This is click-reduction work, not a substitute for listening tests on MPC hardware.
