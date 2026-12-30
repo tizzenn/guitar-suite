@@ -15,10 +15,6 @@
       "label": "Input"
     },
     {
-      "parameter": 1,
-      "label": "Output"
-    },
-    {
       "parameter": 2,
       "label": "Drive"
     },
@@ -28,6 +24,10 @@
     }
   ],
   "shiftKnobs": [
+    {
+      "parameter": 1,
+      "label": "Output"
+    },
     {
       "parameter": 4,
       "label": "Bypass"
