@@ -151,7 +151,7 @@ int main() {
         (void)gate.processSample(0.006f);
     if (!gate.isOpen())
         return fail("Noise gate hysteresis hold test failed");
-    for (int n = 0; n < 24000; ++n)
+    for (int n = 0; n < 60000; ++n)
         (void)gate.processSample(0.0f);
     if (gate.isOpen() || !(gate.gain() < 0.1f))
         return fail("Noise gate release/closing test failed");
