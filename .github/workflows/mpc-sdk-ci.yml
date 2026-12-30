@@ -41,6 +41,38 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate Guitar Suite MPC UI and Q-Link layout
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          ui = json.loads(Path("plugins/GuitarSuite/ui.json").read_text())
+          assert ui.get("kit") == "mpc-red"
+          assert ui.get("qlinkGroups") == "columns"
+          pages = ui.get("pages", [])
+          assert [page["name"] for page in pages] == ["AMP"]
+          controls = pages[0]["controls"]
+          assert len(controls) == 16
+          slot = lambda item: item if item == "empty" else item["param"]
+          columns = [[slot(controls[row * 4 + col]) for row in range(4)] for col in range(4)]
+          assert columns == [
+              ["Amp", "Drive", "Input", "Output"],
+              ["Mix", "Gate", "Bypass", "empty"],
+              ["empty", "empty", "empty", "empty"],
+              ["empty", "empty", "empty", "empty"],
+          ]
+          by_name = {
+              item["param"]: item for item in controls
+              if isinstance(item, dict) and "param" in item
+          }
+          assert by_name["Amp"].get("overlay") == "menu"
+          for name in ("Input", "Output", "Mix"):
+              assert by_name[name].get("widget") == "fader"
+          assert by_name["Bypass"].get("widget") == "switch"
+          print("PASS: Guitar Suite UI and Q-Link layout")
+          PY
+
       - name: Build the official StereoDelay reference example
         working-directory: mpc-plugin-sdk
         run: python tools/build.py examples/StereoDelay --target all
@@ -48,6 +80,32 @@ jobs:
       - name: Build Guitar Suite and run the official validator
         working-directory: mpc-plugin-sdk
         run: python tools/build.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --target all --verbose
+
+      - name: Render MPC touch UI preview and reject layout warnings
+        working-directory: mpc-plugin-sdk
+        run: |
+          python3 -m pip install Pillow
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          params_path = Path("${{ github.workspace }}/plugins/GuitarSuite/build/params.json")
+          params = json.loads(params_path.read_text())["params"]
+          names = [item["name"] for item in params]
+          long_names = [name for name in names if len(name) > 12]
+          assert not long_names, f"MPC parameter labels exceed 12 characters: {long_names}"
+          PY
+          mkdir -p "$RUNNER_TEMP/guitar-suite-ui-preview"
+          python tools/preview_ui.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --out "$RUNNER_TEMP/guitar-suite-ui-preview" 2>&1 | tee "$RUNNER_TEMP/guitar-suite-ui-preview.log"
+          grep -Fq '0 problems' "$RUNNER_TEMP/guitar-suite-ui-preview.log"
+
+      - name: Upload MPC touch UI preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitar-suite-mpc-ui-preview
+          path: ${{ runner.temp }}/guitar-suite-ui-preview/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload validated MPC plugin package
         uses: actions/upload-artifact@v4

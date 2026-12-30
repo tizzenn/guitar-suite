@@ -1,5 +1,6 @@
 {
   "kit": "mpc-red",
+  "qlinkGroups": "columns",
   "pages": [
     {
       "name": "AMP",
@@ -10,9 +11,11 @@
           "overlay": "menu"
         },
         {
-          "param": "Input",
-          "widget": "knob"
+          "param": "Mix",
+          "widget": "fader"
         },
+        "empty",
+        "empty",
         {
           "param": "Drive",
           "widget": "knob"
@@ -21,18 +24,25 @@
           "param": "Gate",
           "widget": "knob"
         },
+        "empty",
+        "empty",
         {
-          "param": "Output",
-          "widget": "knob"
-        },
-        {
-          "param": "Mix",
+          "param": "Input",
           "widget": "fader"
         },
         {
           "param": "Bypass",
           "widget": "switch"
-        }
+        },
+        "empty",
+        "empty",
+        {
+          "param": "Output",
+          "widget": "fader"
+        },
+        "empty",
+        "empty",
+        "empty"
       ]
     }
   ]
