@@ -12,7 +12,7 @@ Guitar Suite targets the Akai MPC Plugin SDK 1.2 and MPC Live II standalone. It 
 - Latency-aligned dry/wet Mix and smoothed Bypass.
 - Stereo processing with one fixed DSP instance per channel.
 
-The DSP core also contains seven starting amp-voicing parameter sets, including four metal directions: Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. These are currently DSP prototypes, not selectable factory presets in the MPC interface and not finished circuit models.
+The DSP core also contains thirteen starting amp-voicing parameter sets, including four metal directions: Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. These are currently DSP prototypes, not selectable factory presets in the MPC interface and not finished circuit models.
 
 ## Not yet implemented or validated
 
@@ -27,9 +27,9 @@ Do not interpret the envelope-based sag approximation as a complete valve power-
 
 ## Selectable amp voices and factory programs
 
-The MPC wrapper now exposes seven selectable DSP voicings through an MPC choice parameter and a menu overlay: Modern Tight, Modern Lead, Thrash Edge, Doom / Sludge, British Classic Crunch, Vintage Combo Breakup and Gritty Punk. The selected voicing updates both stereo amp channels at the start of the processing block, not inside the sample loop.
+The MPC wrapper now exposes thirteen selectable DSP voicings through an MPC choice parameter and a menu overlay: Modern Tight, Modern Lead, Thrash Edge, Doom / Sludge, British Classic Crunch, Vintage Combo Breakup, Gritty Punk, American Clean, Blackface Clean, British Chime, British Hot-Rod Lead, American Modern High Gain and Boutique Smooth Overdrive. The selected voicing updates both stereo amp channels at the start of the processing block, not inside the sample loop.
 
-Seven initial factory programs are included as editable starting points: Modern Tight Rhythm, Modern Lead Sustain, Thrash Attack, Doom Wall, British Classic Crunch, Vintage Combo Breakup and Gritty Punk. These are parameter-set prototypes, not finished independently modelled amplifiers. Switching voicings currently changes filter and sag settings; it does not yet switch distinct nonlinear circuit topologies or cabinet IRs.
+Thirteen initial factory programs are included as editable starting points, one per voicing. The Drive control is a 0–200% multiplier over each voice's own base gain, so selecting a clean voice does not inherit the high-gain saturation of a metal preset. These are parameter-set prototypes, not finished independently modelled amplifiers. Switching voicings currently changes filter and sag settings; it does not yet switch distinct nonlinear circuit topologies or cabinet IRs.
 
 ## Cabinet response status
 
