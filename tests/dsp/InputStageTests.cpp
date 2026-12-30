@@ -1,4 +1,5 @@
 #include "guitarsuite/dsp/InputStage.hpp"
+#include "guitarsuite/dsp/SoftSaturator.hpp"
 
 #include <array>
 #include <cmath>
@@ -73,6 +74,33 @@ int main() {
     float* nullChannel = nullptr;
     std::array<float*, 1> invalid{nullChannel};
     stage.process(AudioBufferView{invalid.data(), invalid.size(), 8});
+
+    using guitarsuite::dsp::SoftSaturator;
+
+    // Normalized soft saturation preserves the small-signal slope.
+    if (!near(SoftSaturator::processSample(0.001f, 8.0f), 0.001f, 2.0e-5f))
+        return fail("Soft saturator small-signal gain test failed");
+
+    // Symmetry, monotonicity and finite output across the intended drive range.
+    const float positive = SoftSaturator::processSample(0.5f, 12.0f);
+    const float negative = SoftSaturator::processSample(-0.5f, 12.0f);
+    const float stronger = SoftSaturator::processSample(0.75f, 12.0f);
+    if (!near(positive, -negative) || !(positive > 0.5f && positive < 1.01f) ||
+        !(stronger > positive) || !std::isfinite(stronger))
+        return fail("Soft saturator symmetry/monotonicity test failed");
+
+    if (!near(SoftSaturator::processSample(0.5f, 0.0f),
+              SoftSaturator::processSample(0.5f, 1.0f)) ||
+        !near(SoftSaturator::processSample(0.5f, 1000.0f),
+              SoftSaturator::processSample(0.5f, 64.0f)))
+        return fail("Soft saturator drive-bound test failed");
+
+    if (!near(SoftSaturator::processSample(
+                  std::numeric_limits<float>::quiet_NaN(), 4.0f), 0.0f) ||
+        !near(SoftSaturator::processSample(0.5f,
+                  std::numeric_limits<float>::infinity()),
+              SoftSaturator::processSample(0.5f, 1.0f)))
+        return fail("Soft saturator non-finite input test failed");
 
     return 0;
 }
