@@ -1,6 +1,7 @@
 #include "guitarsuite/dsp/InputStage.hpp"
 #include "guitarsuite/dsp/SoftSaturator.hpp"
 #include "guitarsuite/dsp/OversampledSaturator2x.hpp"
+#include "guitarsuite/dsp/Biquad.hpp"
 
 #include <array>
 #include <cmath>
@@ -174,6 +175,50 @@ int main() {
         if (!std::isfinite(wet) || !std::isfinite(dry))
             return fail("Oversampler FIR recovery after invalid input test failed");
     }
+
+
+    // RBJ biquad primitives: DC rejection, high-frequency rejection and
+    // stable peaking response. Coefficients are configured off the sample loop.
+    using guitarsuite::dsp::Biquad;
+    Biquad highPass;
+    highPass.setCoefficients(Biquad::highPass(48000.0, 100.0f));
+    float hpOutput = 0.0f;
+    for (int n = 0; n < 12000; ++n)
+        hpOutput = highPass.processSample(1.0f);
+    if (std::abs(hpOutput) > 1.0e-3f)
+        return fail("Biquad high-pass DC rejection test failed");
+
+    Biquad lowPass;
+    lowPass.setCoefficients(Biquad::lowPass(48000.0, 1000.0f));
+    float lpOutput = 0.0f;
+    for (int n = 0; n < 12000; ++n) {
+        const float inputSample = std::sin(
+            2.0f * 3.14159265358979323846f * 8000.0f *
+            static_cast<float>(n) / 48000.0f);
+        lpOutput = lowPass.processSample(inputSample);
+    }
+    if (std::abs(lpOutput) > 0.02f)
+        return fail("Biquad low-pass high-frequency rejection test failed");
+
+    Biquad peakFilter;
+    peakFilter.setCoefficients(Biquad::peak(48000.0, 1000.0f, 1.0f, 6.0f));
+    double peakEnergy = 0.0;
+    for (int n = 0; n < 12000; ++n) {
+        const float inputSample = std::sin(
+            2.0f * 3.14159265358979323846f * 1000.0f *
+            static_cast<float>(n) / 48000.0f);
+        const float filtered = peakFilter.processSample(inputSample);
+        if (n >= 11000) peakEnergy += static_cast<double>(filtered) * filtered;
+    }
+    const double peakRms = std::sqrt(peakEnergy / 1000.0);
+    if (!(peakRms > 0.70 && peakRms < 1.0))
+        return fail("Biquad peaking EQ response test failed");
+
+    Biquad invalidSafe;
+    invalidSafe.setCoefficients(Biquad::lowPass(48000.0, 1200.0f));
+    if (!near(invalidSafe.processSample(std::numeric_limits<float>::quiet_NaN()), 0.0f) ||
+        !std::isfinite(invalidSafe.processSample(0.25f)))
+        return fail("Biquad non-finite recovery test failed");
 
     return 0;
 }
