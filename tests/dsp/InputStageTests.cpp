@@ -1,5 +1,5 @@
 #include "guitarsuite/dsp/InputStage.hpp"
-#include "guitarsuite/dsp/SoftSaturator.hpp"
+#include "guitarsuite/dsp/SoftSaturator.hpp"\n#include "guitarsuite/dsp/OversampledSaturator2x.hpp"
 
 #include <array>
 #include <cmath>
