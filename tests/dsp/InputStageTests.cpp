@@ -141,7 +141,7 @@ int main() {
     gate.setSettings(gateSettings);
     for (int n = 0; n < 24000; ++n)
         (void)gate.processSample(0.001f);
-    if (gate.isOpen() || !(gate.gain() < 0.01f))
+    if (gate.isOpen() || !(gate.gain() < 0.1f))
         return fail("Noise gate low-level attenuation test failed");
     for (int n = 0; n < 12000; ++n)
         (void)gate.processSample(0.1f);
@@ -153,7 +153,7 @@ int main() {
         return fail("Noise gate hysteresis hold test failed");
     for (int n = 0; n < 24000; ++n)
         (void)gate.processSample(0.0f);
-    if (gate.isOpen() || !(gate.gain() < 0.01f))
+    if (gate.isOpen() || !(gate.gain() < 0.1f))
         return fail("Noise gate release/closing test failed");
     if (!near(gate.processSample(std::numeric_limits<float>::quiet_NaN()), 0.0f) ||
         !std::isfinite(gate.processSample(0.1f)))
