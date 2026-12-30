@@ -89,3 +89,16 @@ A real-time-safe RBJ biquad primitive is now available for the forthcoming amp s
 - Coefficients are designed/configured outside the sample loop; the audio callback only evaluates the filter recurrence.
 
 The filters are unit-tested for DC rejection, high-frequency rejection, a +6 dB peaking response and recovery after invalid input. They are DSP primitives, not yet wired into the amplifier signal path. Their stability and response still need broader sweeps and listening validation before being used for production amp voicings.
+
+
+## First filtered amp-preamp chain
+
+A host-independent `AmpPreamp` prototype now combines:
+- Input high-pass filtering for low-frequency tightening before distortion.
+- Preamp bandwidth limiting before the nonlinear stage.
+- The existing 2x oversampled saturation primitive.
+- Post-stage low-pass filtering and three broad bass/mid/treble peaking controls.
+
+Its settings are bounded and its filter coefficients are configured at a block boundary, outside the per-sample processing loop. The sample path uses fixed state and no allocation. Regression coverage checks finite output, reset/silence stability and that a deliberately different voicing produces a measurable output change.
+
+This is the first filtered preamp building block only. It is not yet a complete amp model, is not wired into the MPC plugin wrapper, and has no dedicated power-stage dynamics, sag, cabinet IR or speaker interaction. The four metal voices must be built as genuinely different gain/dynamic/filter configurations and validated with reamping and listening, not just by assigning four EQ curves.
