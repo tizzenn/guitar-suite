@@ -1,8 +1,8 @@
 // GuitarSuite.cpp
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// First host-integration prototype: a clean, gain-staged stereo utility effect.
-// This deliberately does not pretend to be the finished amp or acoustic engine.
+// MPC host integration prototype: gain staging and a 2x oversampled
+// nonlinear stage. This is not yet the finished amp/acoustic engine.
 
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
@@ -34,7 +34,8 @@ public:
         info.isInstrument = false;
         info.numInputs = 2;
         info.numOutputs = 2;
-        info.latencySamples = guitarsuite::dsp::OversampledSaturator2x::latencySamples;\n        info.tailSamples = 16; // Flush the short FIR history after input stops.
+        info.latencySamples = guitarsuite::dsp::OversampledSaturator2x::latencySamples;
+        info.tailSamples = 16; // Flush the short FIR history after input stops.
         return info;
     }
 
@@ -59,6 +60,8 @@ public:
         drive_.snap(1.0f);
         mix_.snap(1.0f);
         active_.snap(1.0f);
+        saturatorL_.reset();
+        saturatorR_.reset();
     }
 
     void reset() override
@@ -68,12 +71,12 @@ public:
         drive_.snap(dbToGain(get(kDrive)));
         mix_.snap(get(kMix) * 0.01f);
         active_.snap(getBool(kBypass) ? 0.0f : 1.0f);
+        saturatorL_.reset();
+        saturatorR_.reset();
     }
 
     void process(mpc::ProcessContext& ctx) override
     {
-        // Effects on MPC are hosted as 2-in/2-out inserts. Still guard the
-        // host contract so malformed/empty calls never dereference null data.
         if (ctx.numFrames <= 0 || ctx.numInputs < 2 || ctx.numOutputs < 2 ||
             ctx.inputs == nullptr || ctx.outputs == nullptr ||
             ctx.inputs[0] == nullptr || ctx.inputs[1] == nullptr ||
@@ -93,8 +96,8 @@ public:
 
         for (int frame = 0; frame < ctx.numFrames; ++frame)
         {
-            // MPC processes effects in place. Read both channels before writing
-            // either output sample so no input data is overwritten prematurely.
+            // MPC normally processes inserts in-place: read both channels
+            // before writing either output sample.
             const float dryL = inL[frame];
             const float dryR = inR[frame];
 
@@ -104,25 +107,27 @@ public:
             const float wet = mix_.process();
             const float active = active_.process();
 
-            // The current processor is intentionally a gain-only parallel path. Input
-            // trim feeds the wet branch, Mix blends it with the untrimmed dry
-            // branch, and Output trim controls the combined signal. Future DSP
-            // modules will sit after input trim and before this blend.
-            const float wetL = guitarsuite::dsp::SoftSaturator::processSample(dryL * input, drive);
-            const float wetR = guitarsuite::dsp::SoftSaturator::processSample(dryR * input, drive);
-            const float blendedL = (dryL + (wetL - dryL) * wet) * output;
-            const float blendedR = (dryR + (wetR - dryR) * wet) * output;
+            float delayedDryL = 0.0f;
+            float delayedDryR = 0.0f;
+            const float wetL = saturatorL_.processSample(dryL * input, drive, delayedDryL);
+            const float wetR = saturatorR_.processSample(dryR * input, drive, delayedDryR);
 
-            // Smoothed bypass avoids an abrupt discontinuity when toggled.
-            outL[frame] = dryL + (blendedL - dryL) * active;
-            outR[frame] = dryR + (blendedR - dryR) * active;
+            const float blendedL = (delayedDryL + (wetL - delayedDryL) * wet) * output;
+            const float blendedR = (delayedDryR + (wetR - delayedDryR) * wet) * output;
+
+            // Both paths share the declared 15-sample latency, keeping Mix
+            // and the smoothed bypass phase-aligned.
+            outL[frame] = delayedDryL + (blendedL - delayedDryL) * active;
+            outR[frame] = delayedDryR + (blendedR - delayedDryR) * active;
         }
     }
 
 private:
     static float dbToGain(float decibels)
     {
-        const float safeDb = std::isfinite(decibels) ? std::clamp(decibels, -60.0f, 24.0f) : 0.0f;
+        const float safeDb = std::isfinite(decibels)
+            ? std::clamp(decibels, -60.0f, 24.0f)
+            : 0.0f;
         return std::pow(10.0f, safeDb * 0.05f);
     }
 
@@ -130,7 +135,9 @@ private:
     mpc::dsp::Smoother outputGain_;
     mpc::dsp::Smoother drive_;
     mpc::dsp::Smoother mix_;
-    mpc::dsp::Smoother active_;\n    guitarsuite::dsp::OversampledSaturator2x saturatorL_;\n    guitarsuite::dsp::OversampledSaturator2x saturatorR_;
+    mpc::dsp::Smoother active_;
+    guitarsuite::dsp::OversampledSaturator2x saturatorL_;
+    guitarsuite::dsp::OversampledSaturator2x saturatorR_;
 };
 
 MPC_PLUGIN_ENTRY(GuitarSuite)
