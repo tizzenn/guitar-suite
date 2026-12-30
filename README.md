@@ -16,7 +16,7 @@ A high-quality, multi-instrument audio effects plugin designed primarily for sta
 
 ## Platform and plugin format policy
 
-The primary target is the **official Akai inMusic MPC Plugin SDK** and its MPC-compatible external-plugin format/build target. This is not interchangeable with an ordinary desktop VST2 or VST3 binary.
+The primary target is the **official inMusic MPC Plugin Builder SDK** and its MPC-compatible external-plugin format/build target. This is not interchangeable with an ordinary desktop VST2 or VST3 binary.
 
 The first hardware target is **MPC Live II**. The development workflow is to validate a minimal plugin in MPC Desktop first, then test on actual MPC Live II hardware. A desktop build is a development aid, not proof of standalone compatibility.
 
