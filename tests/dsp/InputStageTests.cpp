@@ -5,6 +5,7 @@
 #include "guitarsuite/dsp/AmpPreamp.hpp"
 #include "guitarsuite/dsp/AmpVoicing.hpp"
 #include "guitarsuite/dsp/NoiseGate.hpp"
+#include "guitarsuite/dsp/LevelMeter.hpp"
 
 #include <algorithm>
 #include <array>
@@ -747,6 +748,56 @@ int main() {
     ampWithCabinet.reset();
     if (!std::isfinite(ampWithCabinet.processSample(0.25f)))
         return fail("Amp preamp cabinet FIR finite-output test failed");
+
+    // Peak/RMS telemetry: finite-safe input, bounded ballistics and dB conversion.
+    guitarsuite::dsp::LevelMeter meter;
+    meter.prepare(48000.0);
+    std::array<float, 48000> meterTone{};
+    meterTone.fill(0.5f);
+    meter.processBlock(meterTone.data(), meterTone.size());
+    if (!near(meter.peakLinear(), 0.5f, 1.0e-4f) ||
+        !near(meter.rmsLinear(), 0.5f, 1.0e-3f) ||
+        !near(meter.peakDb(), -6.0206f, 0.01f) ||
+        !near(meter.rmsDb(), -6.0206f, 0.01f))
+        return fail("Level meter steady-state peak/RMS and dB test failed");
+    meter.processSample(1.0f);
+    if (!near(meter.peakLinear(), 1.0f, 1.0e-4f))
+        return fail("Level meter peak attack test failed");
+    for (int n = 0; n < 24000; ++n)
+        meter.processSample(0.0f);
+    if (!(meter.peakLinear() < 0.02f) || !(meter.rmsLinear() < 0.02f))
+        return fail("Level meter peak/RMS release test failed");
+    meter.processSample(std::numeric_limits<float>::quiet_NaN());
+    meter.processSample(std::numeric_limits<float>::infinity());
+    meter.processSample(0.25f);
+    if (!std::isfinite(meter.peakDb()) || !std::isfinite(meter.rmsDb()) ||
+        !(meter.peakLinear() >= 0.25f))
+        return fail("Level meter non-finite recovery test failed");
+    meter.reset();
+    meter.processBlock(nullptr, meterTone.size());
+    if (!near(meter.peakLinear(), 0.0f) || !near(meter.rmsLinear(), 0.0f) ||
+        !near(meter.peakDb(), -120.0f, 1.0e-3f))
+        return fail("Level meter reset/null-block safety test failed");
+
+    // AmpPreamp exposes pre-gate input and post-cabinet output telemetry.
+    guitarsuite::dsp::AmpPreamp meteredAmp;
+    meteredAmp.prepare(48000.0);
+    for (int n = 0; n < 12000; ++n) {
+        const float sample = 0.45f * std::sin(
+            2.0f * 3.14159265358979323846f * 110.0f *
+            static_cast<float>(n) / 48000.0f);
+        (void)meteredAmp.processSample(sample);
+    }
+    if (!near(meteredAmp.inputPeak(), 0.45f, 1.0e-3f) ||
+        !(meteredAmp.inputRms() > 0.25f && meteredAmp.inputRms() < 0.34f) ||
+        !(meteredAmp.outputPeak() > 0.0f) ||
+        !(meteredAmp.outputRms() > 0.0f) ||
+        !std::isfinite(meteredAmp.outputRms()))
+        return fail("Amp preamp integrated input/output metering test failed");
+    meteredAmp.reset();
+    if (!near(meteredAmp.inputPeak(), 0.0f) ||
+        !near(meteredAmp.outputPeak(), 0.0f))
+        return fail("Amp preamp meter reset test failed");
 
     return 0;
 }
