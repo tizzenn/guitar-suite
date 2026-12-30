@@ -13,6 +13,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include <utility>
 
 class GuitarSuite final : public mpc::Plugin
 {
