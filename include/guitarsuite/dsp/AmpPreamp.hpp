@@ -182,8 +182,12 @@ public:
     // Audio-thread snapshots only; cross-thread UI publication belongs in the host wrapper.
     [[nodiscard]] float inputPeak() const noexcept { return inputMeter_.peakLinear(); }
     [[nodiscard]] float inputRms() const noexcept { return inputMeter_.rmsLinear(); }
+    [[nodiscard]] float inputPeakDb() const noexcept { return inputMeter_.peakDb(); }
+    [[nodiscard]] float inputRmsDb() const noexcept { return inputMeter_.rmsDb(); }
     [[nodiscard]] float outputPeak() const noexcept { return outputMeter_.peakLinear(); }
     [[nodiscard]] float outputRms() const noexcept { return outputMeter_.rmsLinear(); }
+    [[nodiscard]] float outputPeakDb() const noexcept { return outputMeter_.peakDb(); }
+    [[nodiscard]] float outputRmsDb() const noexcept { return outputMeter_.rmsDb(); }
 
 private:
     static float finiteClamp(float value, float minimum, float maximum,
