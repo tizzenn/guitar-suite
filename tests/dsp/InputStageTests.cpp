@@ -529,8 +529,12 @@ int main() {
                     + 0.05f * std::sin(
                     2.0f * 3.14159265358979323846f * 4100.0f * time);
                 const float output = transitionAmp.processSample(inputSample);
-                if (!std::isfinite(output) || std::abs(output) > 2.0f)
+                if (!std::isfinite(output) || std::abs(output) > 2.0f) {
+                    std::fprintf(stderr,
+                        "Rapid amp transition exceeded bound: pass=%d voice=%zu sample=%d output=%g\\n",
+                        pass, index, n, static_cast<double>(output));
                     return fail("Rapid amp-voice transition stability test failed");
+                }
             }
         }
     }
