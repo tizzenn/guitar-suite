@@ -53,18 +53,27 @@ For every major DSP module:
 Maintain a test log with device, MPC OS, plugin build, sample rate, buffer/block size, CPU observation, latency, and listening notes.
 
 
-## Initial soft-saturation prototype
+## Initial soft-saturation and 2x oversampling prototype
 
-The first nonlinear primitive is a normalized, symmetric tanh waveshaper with a bounded linear Drive multiplier. It is designed as a building block for a preamp path, not as a complete amplifier model.
+The first nonlinear primitive is a normalized, symmetric tanh waveshaper with a bounded linear Drive multiplier. It is a building block for a preamp path, not a complete amplifier model.
+
+Implemented:
+- 2x oversampling around the nonlinear stage.
+- 31-tap Blackman-windowed half-band FIR interpolation and decimation.
+- Fixed-size per-channel history; no allocation or locking in the audio callback.
+- 15 host-sample reported latency, with the dry path delayed by the same amount for phase-aligned Mix and Bypass.
+- A spectral regression test using a 0.8-amplitude sine at 0.2 cycles/sample and Drive 16. The test requires the folded third-harmonic component at 0.4 cycles/sample to be at least 20 dB below the non-oversampled reference, while keeping the fundamental within 10%.
 
 Known limitations:
-- It is not oversampled and can generate aliasing on high-frequency/high-drive material.
+- The current spectral regression covers one high-drive operating point; it is not a full frequency/level sweep.
+- CPU cost has not yet been measured on the MPC Live II processor. Desktop CI timings are not a substitute for target-device profiling.
 - Its full-scale normalization raises small-signal gain as Drive increases; use Input and Output staging and level-matched comparisons when evaluating it.
 - It has no circuit-specific bias, sag, tone stack, power stage, or speaker interaction.
 - No claim of commercial amp equivalence is made.
 
-Required next work:
-1. Add oversampling with a measured anti-alias filter and report latency.
-2. Compare alias energy and CPU cost across 2x/4x options.
-3. Add a preamp-stage model with level-dependent response and controls that remain musically predictable.
-4. Measure peak/RMS gain and level-match listening tests before choosing defaults.
+Next validation work:
+1. Add frequency and input-level sweeps to the alias and passband tests.
+2. Compare 2x and 4x alias rejection and CPU cost; retain 2x unless 4x gives an audible/meaningful improvement within the MPC CPU budget.
+3. Measure peak/RMS gain and level-match listening tests before choosing defaults.
+4. Add a preamp-stage model with level-dependent response and controls that remain musically predictable.
+5. Profile on MPC Live II hardware and document real CPU headroom, latency, and stability.
