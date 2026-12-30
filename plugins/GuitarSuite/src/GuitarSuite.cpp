@@ -8,6 +8,7 @@
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
 #include "../../../include/guitarsuite/dsp/AmpPreamp.hpp"
+#include "../../../include/guitarsuite/dsp/AmpVoicing.hpp"
 
 #include <algorithm>
 #include <cmath>
