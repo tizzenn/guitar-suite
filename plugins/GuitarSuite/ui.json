@@ -18,6 +18,10 @@
           "widget": "knob"
         },
         {
+          "param": "Gate",
+          "widget": "knob"
+        },
+        {
           "param": "Output",
           "widget": "knob"
         },
