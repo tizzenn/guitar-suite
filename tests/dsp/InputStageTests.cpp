@@ -1,7 +1,7 @@
 #include "guitarsuite/dsp/InputStage.hpp"
 
 #include <array>
-#include <cassert>
+#include <cstdio>
 #include <cmath>
 #include <cstddef>
 
@@ -24,9 +24,10 @@ int main() {
     std::array<float*, 2> channels{left.data(), right.data()};
     stage.process(AudioBufferView{channels.data(), channels.size(), left.size()});
 
-    assert(near(left[0], 0.5f));
-    assert(near(left[2], 1.0f));
-    assert(near(right[0], 0.2f));
+    if (!near(left[0], 0.5f) || !near(left[2], 1.0f) || !near(right[0], 0.2f)) {
+        std::fprintf(stderr, "Input trim unity/6 dB test failed\\n");
+        return 1;
+    }
 
     // A long ramp must converge exactly to its target without discontinuous jumps.
     stage.prepare(48000.0, 0.01);
@@ -35,10 +36,11 @@ int main() {
     ramp.fill(1.0f);
     std::array<float*, 1> mono{ramp.data()};
     stage.process(AudioBufferView{mono.data(), mono.size(), ramp.size()});
-    assert(ramp.front() < 1.0f);
-    assert(ramp.front() > 0.0f);
-    assert(ramp.back() < 1.0f);
-    assert(stage.currentLinearGain() < 1.0f);
+    if (!(ramp.front() < 1.0f && ramp.front() > 0.0f &&
+          ramp.back() < 1.0f && stage.currentLinearGain() < 1.0f)) {
+        std::fprintf(stderr, "Input trim smoothing test failed\\n");
+        return 1;
+    }
 
     // Empty and invalid buffers are safe no-ops.
     stage.process(AudioBufferView{nullptr, 0, 0});
