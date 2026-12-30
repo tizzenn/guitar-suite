@@ -1,0 +1,53 @@
+name: MPC SDK Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/GuitarSuite/**"
+      - ".github/workflows/mpc-sdk-ci.yml"
+  pull_request:
+    paths:
+      - "plugins/GuitarSuite/**"
+      - ".github/workflows/mpc-sdk-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mpc-sdk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-mpc-plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out Guitar Suite
+        uses: actions/checkout@v4
+
+      - name: Check out official inMusic MPC Plugin SDK 1.2
+        uses: actions/checkout@v4
+        with:
+          repository: inmusic-software/mpc-plugin-builder-sdk
+          ref: 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+          path: mpc-plugin-sdk
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build ARM plugins and run the official validator
+        working-directory: mpc-plugin-sdk
+        run: |
+          python tools/build.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --target all --verbose
+
+      - name: Upload validated MPC plugin package
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitar-suite-mpc-sdk-1.2
+          path: plugins/GuitarSuite/build/tizzenn - VST - Guitar Suite/
+          if-no-files-found: error
+          retention-days: 14
