@@ -107,3 +107,8 @@ The MPC plugin wrapper now runs one `AmpPreamp` instance per channel. Its smooth
 ## Initial amp-voicing parameter sets
 
 The `AmpVoicing.hpp` header now provides starting settings for Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge, plus British Classic Crunch, Vintage Combo Breakup and Gritty Punk. DSP regression tests render the four metal configurations through the current filtered-preamp prototype and verify that each pair produces a measurable difference. These are deliberately labelled parameter-set prototypes: the current engine still shares one nonlinear topology and does not yet model separate circuit stages, power-stage dynamics, sag, speaker interaction or cabinets. The profiles are not yet exposed as selectable MPC presets and are not hardware-validated.
+
+
+## Dynamic power-stage supply-sag prototype
+
+A fixed-state `PowerStageSag` stage now follows the 2x-oversampled preamp saturation. It tracks signal envelope with separately configured attack/release times and applies bounded, level-dependent gain reduction as a lightweight supply-droop approximation. Its coefficients are configured outside the sample loop; processing performs no allocation or locking. The stage is explicitly not a valve circuit, phase inverter, output transformer or speaker-load model. Tests cover sustained-load gain reduction, release recovery and non-finite input containment. The sag profiles are starting points and require level-matched listening and MPC ARM profiling.
