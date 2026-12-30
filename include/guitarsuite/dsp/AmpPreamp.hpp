@@ -20,6 +20,7 @@ public:
         float inputHighPassHz = 70.0f;
         float preampLowPassHz = 9000.0f;
         float drive = 8.0f;
+        SaturationMode saturationMode = SaturationMode::Symmetric;
         float bassDb = 0.0f;
         float midDb = 0.0f;
         float trebleDb = 0.0f;
@@ -49,6 +50,7 @@ public:
         const float midDb = finiteClamp(settings.midDb, -12.0f, 12.0f, 0.0f);
         const float trebleDb = finiteClamp(settings.trebleDb, -12.0f, 12.0f, 0.0f);
         drive_ = finiteClamp(settings.drive, 1.0f, 64.0f, 8.0f);
+        saturator_.setMode(settings.saturationMode);
 
         const int coefficientSmoothingSamples = std::clamp(
             static_cast<int>(std::lround(sampleRate_ * 0.015)), 1, 4096);
