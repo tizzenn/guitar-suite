@@ -98,8 +98,13 @@ public:
         {
             // MPC normally processes inserts in-place: read both channels
             // before writing either output sample.
-            const float dryL = inL[frame];
-            const float dryR = inR[frame];
+            // Keep invalid host samples out of both the wet and delayed-dry
+            // paths. The waveshaper guards its own input, but the parallel
+            // path must be sanitized too or NaNs could bypass the DSP safely.
+            const float rawL = inL[frame];
+            const float rawR = inR[frame];
+            const float dryL = std::isfinite(rawL) ? rawL : 0.0f;
+            const float dryR = std::isfinite(rawR) ? rawR : 0.0f;
 
             const float input = inputGain_.process();
             const float output = outputGain_.process();
