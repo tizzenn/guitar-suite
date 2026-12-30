@@ -51,3 +51,20 @@ For every major DSP module:
 7. Repeat on MPC Live II hardware.
 
 Maintain a test log with device, MPC OS, plugin build, sample rate, buffer/block size, CPU observation, latency, and listening notes.
+
+
+## Initial soft-saturation prototype
+
+The first nonlinear primitive is a normalized, symmetric tanh waveshaper with a bounded linear Drive multiplier. It is designed as a building block for a preamp path, not as a complete amplifier model.
+
+Known limitations:
+- It is not oversampled and can generate aliasing on high-frequency/high-drive material.
+- Its full-scale normalization raises small-signal gain as Drive increases; use Input and Output staging and level-matched comparisons when evaluating it.
+- It has no circuit-specific bias, sag, tone stack, power stage, or speaker interaction.
+- No claim of commercial amp equivalence is made.
+
+Required next work:
+1. Add oversampling with a measured anti-alias filter and report latency.
+2. Compare alias energy and CPU cost across 2x/4x options.
+3. Add a preamp-stage model with level-dependent response and controls that remain musically predictable.
+4. Measure peak/RMS gain and level-match listening tests before choosing defaults.
