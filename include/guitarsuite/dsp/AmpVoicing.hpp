@@ -51,7 +51,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 18.0f;
         settings.powerSagReleaseMs = 180.0f;
         break;
-    case AmpVoicing::ThrashEdge:
+        case AmpVoicing::ThrashEdge:
+        settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 100.0f;
         settings.preampLowPassHz = 8000.0f;
         settings.drive = 22.0f;
@@ -63,7 +64,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 5.0f;
         settings.powerSagReleaseMs = 80.0f;
         break;
-    case AmpVoicing::DoomSludge:
+        case AmpVoicing::DoomSludge:
+        settings.saturationMode = SaturationMode::Harder;
         settings.inputHighPassHz = 42.0f;
         settings.preampLowPassHz = 6200.0f;
         settings.drive = 32.0f;
@@ -75,7 +77,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 28.0f;
         settings.powerSagReleaseMs = 260.0f;
         break;
-    case AmpVoicing::BritishClassicCrunch:
+        case AmpVoicing::BritishClassicCrunch:
+        settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 65.0f;
         settings.preampLowPassHz = 10500.0f;
         settings.drive = 10.0f;
@@ -99,7 +102,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 20.0f;
         settings.powerSagReleaseMs = 220.0f;
         break;
-    case AmpVoicing::GrittyPunk:
+        case AmpVoicing::GrittyPunk:
+        settings.saturationMode = SaturationMode::Harder;
         settings.inputHighPassHz = 90.0f;
         settings.preampLowPassHz = 6800.0f;
         settings.drive = 18.0f;
@@ -147,7 +151,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 16.0f;
         settings.powerSagReleaseMs = 150.0f;
         break;
-    case AmpVoicing::BritishHotRoddedLead:
+        case AmpVoicing::BritishHotRoddedLead:
+        settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 82.0f;
         settings.preampLowPassHz = 9200.0f;
         settings.drive = 22.0f;
@@ -159,7 +164,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 14.0f;
         settings.powerSagReleaseMs = 150.0f;
         break;
-    case AmpVoicing::AmericanModernHighGain:
+        case AmpVoicing::AmericanModernHighGain:
+        settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 105.0f;
         settings.preampLowPassHz = 8500.0f;
         settings.drive = 26.0f;
@@ -171,7 +177,8 @@ enum class AmpVoicing {
         settings.powerSagAttackMs = 9.0f;
         settings.powerSagReleaseMs = 105.0f;
         break;
-    case AmpVoicing::Grunge:
+        case AmpVoicing::Grunge:
+        settings.saturationMode = SaturationMode::Asymmetric;
         // Raw, mid-forward alternative/grunge voice: looser and rougher than
         // the tight metal channels, with enough low end for drop-D riffs.
         settings.inputHighPassHz = 78.0f;
