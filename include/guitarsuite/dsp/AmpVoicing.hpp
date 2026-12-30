@@ -28,6 +28,8 @@ enum class AmpVoicing {
     AmpPreamp::Settings settings;
     switch (voicing) {
     case AmpVoicing::ModernTight:
+        settings.secondStageDrive = 2.0f;
+        settings.secondStageMode = SaturationMode::Harder;
         settings.inputHighPassHz = 110.0f;
         settings.preampLowPassHz = 7200.0f;
         settings.drive = 24.0f;
@@ -40,6 +42,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 75.0f;
         break;
     case AmpVoicing::ModernLead:
+        settings.secondStageDrive = 2.4f;
+        settings.secondStageMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 75.0f;
         settings.preampLowPassHz = 9800.0f;
         settings.drive = 30.0f;
@@ -52,6 +56,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 180.0f;
         break;
     case AmpVoicing::ThrashEdge:
+        settings.secondStageDrive = 2.2f;
+        settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 100.0f;
         settings.preampLowPassHz = 8000.0f;
@@ -65,6 +71,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 80.0f;
         break;
     case AmpVoicing::DoomSludge:
+        settings.secondStageDrive = 3.0f;
+        settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Harder;
         settings.inputHighPassHz = 42.0f;
         settings.preampLowPassHz = 6200.0f;
@@ -78,6 +86,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 260.0f;
         break;
     case AmpVoicing::BritishClassicCrunch:
+        settings.secondStageDrive = 1.8f;
+        settings.secondStageMode = SaturationMode::Asymmetric;
         settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 65.0f;
         settings.preampLowPassHz = 10500.0f;
@@ -91,6 +101,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 160.0f;
         break;
     case AmpVoicing::VintageComboBreakup:
+        settings.secondStageDrive = 1.25f;
+        settings.secondStageMode = SaturationMode::Symmetric;
         settings.inputHighPassHz = 55.0f;
         settings.preampLowPassHz = 11500.0f;
         settings.drive = 5.0f;
@@ -103,6 +115,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 220.0f;
         break;
     case AmpVoicing::GrittyPunk:
+        settings.secondStageDrive = 2.0f;
+        settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Harder;
         settings.inputHighPassHz = 90.0f;
         settings.preampLowPassHz = 6800.0f;
@@ -152,6 +166,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 150.0f;
         break;
     case AmpVoicing::BritishHotRoddedLead:
+        settings.secondStageDrive = 2.2f;
+        settings.secondStageMode = SaturationMode::Asymmetric;
         settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 82.0f;
         settings.preampLowPassHz = 9200.0f;
@@ -165,6 +181,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 150.0f;
         break;
     case AmpVoicing::AmericanModernHighGain:
+        settings.secondStageDrive = 3.0f;
+        settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 105.0f;
         settings.preampLowPassHz = 8500.0f;
@@ -178,6 +196,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 105.0f;
         break;
     case AmpVoicing::Grunge:
+        settings.secondStageDrive = 2.0f;
+        settings.secondStageMode = SaturationMode::Asymmetric;
         settings.saturationMode = SaturationMode::Asymmetric;
         // Raw, mid-forward alternative/grunge voice: looser and rougher than
         // the tight metal channels, with enough low end for drop-D riffs.
@@ -193,6 +213,8 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 95.0f;
         break;
     case AmpVoicing::BoutiqueSmoothOverdrive:
+        settings.secondStageDrive = 1.3f;
+        settings.secondStageMode = SaturationMode::Symmetric;
         settings.inputHighPassHz = 68.0f;
         settings.preampLowPassHz = 11200.0f;
         settings.drive = 6.5f;
