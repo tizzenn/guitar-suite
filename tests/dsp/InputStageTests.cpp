@@ -214,6 +214,54 @@ int main() {
     if (!(osFund > naiveFund * 0.9 && osFund < naiveFund * 1.1))
         return fail("2x oversampler passband/fundamental test failed");
 
+    // Broaden the alias regression across several near-Nyquist third
+    // harmonics, input levels and all three waveshaper curves.
+    constexpr std::array<float, 3> sweepFrequencies{0.17f, 0.19f, 0.21f};
+    constexpr std::array<float, 2> sweepLevels{0.35f, 0.75f};
+    constexpr std::array<SaturationMode, 3> sweepModes{
+        SaturationMode::Symmetric,
+        SaturationMode::Asymmetric,
+        SaturationMode::Harder
+    };
+    for (const auto mode : sweepModes) {
+        for (const float frequency : sweepFrequencies) {
+            for (const float level : sweepLevels) {
+                guitarsuite::dsp::OversampledSaturator2x sweepOversampler;
+                sweepOversampler.setMode(mode, 1);
+                double naiveCos = 0.0;
+                double naiveSin = 0.0;
+                double filteredCos = 0.0;
+                double filteredSin = 0.0;
+                const double aliasFrequency = 1.0 - 3.0 * frequency;
+                for (int n = 0; n < totalSamples; ++n) {
+                    const float sample = level * std::sin(
+                        2.0f * 3.14159265358979323846f * frequency *
+                        static_cast<float>(n));
+                    const float naiveSample = SoftSaturator::processSample(
+                        sample, 16.0f, mode);
+                    float dry = 0.0f;
+                    const float filteredSample = sweepOversampler.processSample(
+                        sample, 16.0f, dry);
+                    if (n >= settleSamples) {
+                        const double phase = 2.0 * 3.14159265358979323846 *
+                            aliasFrequency * static_cast<double>(n);
+                        naiveCos += naiveSample * std::cos(phase);
+                        naiveSin += naiveSample * std::sin(phase);
+                        filteredCos += filteredSample * std::cos(phase);
+                        filteredSin += filteredSample * std::sin(phase);
+                    }
+                }
+                const double naiveMagnitude = std::sqrt(
+                    naiveCos * naiveCos + naiveSin * naiveSin);
+                const double filteredMagnitude = std::sqrt(
+                    filteredCos * filteredCos + filteredSin * filteredSin);
+                if (!(naiveMagnitude > 1.0e-8) ||
+                    !(filteredMagnitude < naiveMagnitude * 0.5))
+                    return fail("2x oversampler frequency/level alias sweep failed");
+            }
+        }
+    }
+
     // The oversampler is also safe as a standalone DSP primitive: invalid
     // host samples must not poison its FIR history or delayed dry branch.
     oversampled.reset();
