@@ -4,6 +4,7 @@
 #include "CabinetFir.hpp"
 #include "OversampledSaturator2x.hpp"
 #include "NoiseGate.hpp"
+#include "LevelMeter.hpp"
 #include "PowerStageSag.hpp"
 
 #include <algorithm>
@@ -46,6 +47,8 @@ public:
         reset();
         powerStage_.prepare(sampleRate_);
         noiseGate_.prepare(sampleRate_);
+        inputMeter_.prepare(sampleRate_);
+        outputMeter_.prepare(sampleRate_);
         setSettings(Settings{});
     }
 
@@ -121,6 +124,8 @@ public:
 
     void reset() noexcept {
         noiseGate_.reset();
+        inputMeter_.reset();
+        outputMeter_.reset();
         inputHighPass_.reset();
         preampLowPass_.reset();
         outputLowPass_.reset();
@@ -155,6 +160,7 @@ public:
     [[nodiscard]] float processSample(float input, float drive,
                                       float& delayedDry) noexcept {
         const float finiteInput = std::isfinite(input) ? input : 0.0f;
+        inputMeter_.processSample(finiteInput);
         const float safeInput = noiseGate_.processSample(finiteInput);
         const float preFiltered = preampLowPass_.processSample(
             inputHighPass_.processSample(safeInput));
@@ -168,8 +174,15 @@ public:
         output = cabinetLowPass_.processSample(output);
         output = cabinetBody_.processSample(output);
         output = cabinetPresence_.processSample(output);
-        return cabinet_.processSample(output);
+        output = cabinet_.processSample(output);
+        outputMeter_.processSample(output);
+        return output;
     }
+
+    [[nodiscard]] float inputPeak() const noexcept { return inputMeter_.peakLinear(); }
+    [[nodiscard]] float inputRms() const noexcept { return inputMeter_.rmsLinear(); }
+    [[nodiscard]] float outputPeak() const noexcept { return outputMeter_.peakLinear(); }
+    [[nodiscard]] float outputRms() const noexcept { return outputMeter_.rmsLinear(); }
 
 private:
     static float finiteClamp(float value, float minimum, float maximum,
@@ -180,6 +193,8 @@ private:
     double sampleRate_ = 48000.0;
     float drive_ = 8.0f;
     NoiseGate noiseGate_;
+    LevelMeter inputMeter_;
+    LevelMeter outputMeter_;
     Biquad inputHighPass_;
     Biquad preampLowPass_;
     Biquad outputLowPass_;
