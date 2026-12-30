@@ -42,7 +42,7 @@ public:
         info.numInputs = 2;
         info.numOutputs = 2;
         info.latencySamples = guitarsuite::dsp::AmpPreamp::latencySamples;
-        info.tailSamples = 16; // Flush the short FIR history after input stops.
+        info.tailSamples = 1; // No time-based effect tail; cabinet FIR is identity by default.
         return info;
     }
 
