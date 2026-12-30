@@ -1,17 +1,21 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 
 namespace guitarsuite::dsp {
 
 // Allocation-free linear ramp for sample-accurate parameter transitions.
-// Call setCurrentAndTargetValue() during setup/reset. Call setTargetValue()
-// from the audio thread when applying a new parameter snapshot.
+// Invalid numeric inputs are replaced with the current/neutral value.
 class LinearSmoother final {
 public:
     void reset(double sampleRate, double rampSeconds) noexcept {
-        if (!(sampleRate > 0.0) || !(rampSeconds > 0.0)) {
+        constexpr double kMaximumSampleRate = 768000.0;
+        constexpr double kMaximumRampSeconds = 10.0;
+
+        if (!std::isfinite(sampleRate) || !std::isfinite(rampSeconds) ||
+            sampleRate <= 0.0 || rampSeconds <= 0.0) {
             rampLength_ = 0;
             remaining_ = 0;
             current_ = target_;
@@ -19,21 +23,27 @@ public:
             return;
         }
 
-        const double requested = sampleRate * rampSeconds;
-        rampLength_ = static_cast<std::size_t>(requested < 1.0 ? 1.0 : requested);
+        const double boundedRate = std::clamp(sampleRate, 1.0, kMaximumSampleRate);
+        const double boundedTime = std::clamp(rampSeconds, 0.0, kMaximumRampSeconds);
+        const double requested = boundedRate * boundedTime;
+        rampLength_ = static_cast<std::size_t>(std::max(1.0, requested));
         remaining_ = 0;
         current_ = target_;
         step_ = 0.0f;
     }
 
     void setCurrentAndTargetValue(float value) noexcept {
-        current_ = value;
-        target_ = value;
+        const float safeValue = std::isfinite(value) ? value : 0.0f;
+        current_ = safeValue;
+        target_ = safeValue;
         step_ = 0.0f;
         remaining_ = 0;
     }
 
     void setTargetValue(float value) noexcept {
+        if (!std::isfinite(value)) {
+            value = 0.0f;
+        }
         if (value == target_) {
             return;
         }
