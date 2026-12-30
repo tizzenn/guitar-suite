@@ -139,3 +139,14 @@ A fixed-state `PowerStageSag` stage now follows the 2x-oversampled preamp satura
 ## Amp-voice transition smoothing
 
 The RBJ biquad now supports fixed-duration coefficient interpolation. AmpPreamp applies new filter targets over 15 ms, while the MPC wrapper smooths each voice's base Drive over 20 ms and keeps the user Drive control as a 0–200% multiplier. This avoids an abrupt filter/gain retune when selecting a different voice without running two complete amp chains in parallel. Regression tests exercise a large low-pass retune for bounded, finite output. This is click-reduction work, not a substitute for listening tests on MPC hardware.
+
+## Multiple nonlinear preamp curves
+
+The oversampled preamp stage now supports three selectable waveshaper curves:
+- Symmetric normalized tanh for smoother, even-handed saturation.
+- Biased asymmetric tanh with zero-input offset compensation for a more uneven clipping response.
+- A rational soft-clip curve with a firmer knee.
+
+Amp voicings select among these curves as part of their starting settings; the oversampling and anti-alias filter remain common. The curves are bounded and have no dynamic allocation in the sample loop. Regression tests check asymmetry, zero-input DC behaviour, finite/bounded output at high Drive, and that the alternate curves differ from the symmetric baseline.
+
+These are deliberately lightweight nonlinear topologies, not transistor/tube circuit simulations. Switching the selected curve is currently a topology change at the next safe settings boundary; it is not yet crossfaded between parallel nonlinear paths. They need level-matched DI reamping and listening before their voicing assignments or defaults can be considered final.
