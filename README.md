@@ -2,7 +2,7 @@
 
 A high-quality, multi-instrument audio effects plugin designed primarily for standalone Akai MPC hardware, with the MPC Live II as the first target.
 
-**Project status:** early DSP foundation and MPC host-wrapper prototype are in the repository. The host wrapper has not yet been built or validated with the official SDK, and no MPC binary has been verified.
+**Project status:** host-independent DSP foundation, 2x oversampled saturation prototype, robustness tests, and MPC host-wrapper are in the repository. An earlier SDK build passed the official validator (0 errors, 0 warnings); later DSP changes are undergoing fresh CI validation. No physical MPC Live II listening or performance validation has been completed.
 
 ## Product goals
 
@@ -78,4 +78,4 @@ The project is intended to be licensed under **GPL-3.0-only**. Third-party SDKs,
 
 ## Current milestone
 
-**Milestone 0 — project foundation:** architecture and engineering requirements are recorded; a host-independent input-trim DSP prototype and initial MPC effect wrapper exist. Next: pin the official SDK, build its reference example, and validate Guitar Suite through the SDK before expanding the DSP engine.
+**Milestone 2 — DSP foundation / Milestone 4 — electric amp engine:** the MPC SDK reference build and Guitar Suite validator have passed on an earlier revision; DSP core tests are passing on the latest implementation. Current work is expanding from the tested saturation primitive toward a complete amp + cabinet chain. The four dedicated metal voicings and the broader classic amp palette are specified in [AMP-VOICING-PLAN.md](docs/AMP-VOICING-PLAN.md). Hardware validation on MPC Live II remains outstanding.
