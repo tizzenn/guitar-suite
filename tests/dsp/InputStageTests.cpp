@@ -380,9 +380,9 @@ int main() {
     gatedAmp.prepare(48000.0);
     guitarsuite::dsp::AmpPreamp::Settings ungatedSettings;
     auto gatedSettings = ungatedSettings;
-    gatedSettings.gateThresholdDb = -40.0f;
     ungatedAmp.setSettings(ungatedSettings);
     gatedAmp.setSettings(gatedSettings);
+    gatedAmp.setGateThresholdDb(-40.0f);
     double ungatedNoiseEnergy = 0.0;
     double gatedNoiseEnergy = 0.0;
     for (int n = 0; n < 24000; ++n) {
