@@ -52,13 +52,13 @@ public:
         const float midDb = finiteClamp(settings.midDb, -12.0f, 12.0f, 0.0f);
         const float trebleDb = finiteClamp(settings.trebleDb, -12.0f, 12.0f, 0.0f);
         drive_ = finiteClamp(settings.drive, 1.0f, 64.0f, 8.0f);
-        saturator_.setMode(settings.saturationMode);
-        saturator_.setSecondStage(
-            finiteClamp(settings.secondStageDrive, 0.0f, 16.0f, 0.0f),
-            settings.secondStageMode);
 
         const int coefficientSmoothingSamples = std::clamp(
-            static_cast<int>(std::lround(sampleRate_ * 0.015)), 1, 4096);
+            static_cast<int>(std::lround(sampleRate_ * 0.015)), 1, 8192);
+        saturator_.setMode(settings.saturationMode, coefficientSmoothingSamples);
+        saturator_.setSecondStage(
+            finiteClamp(settings.secondStageDrive, 0.0f, 16.0f, 0.0f),
+            settings.secondStageMode, coefficientSmoothingSamples);
         inputHighPass_.setCoefficientsSmoothed(
             Biquad::highPass(sampleRate_, highPassHz, 0.70710678f),
             coefficientSmoothingSamples);
