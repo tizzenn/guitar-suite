@@ -68,7 +68,8 @@ Known limitations:
 - The current spectral regression covers one high-drive operating point; it is not a full frequency/level sweep.
 - CPU cost has not yet been measured on the MPC Live II processor. Desktop CI timings are not a substitute for target-device profiling.
 - Its full-scale normalization raises small-signal gain as Drive increases; use Input and Output staging and level-matched comparisons when evaluating it.
-- It has no circuit-specific bias, sag, tone stack, power stage, or speaker interaction.
+- It still has no circuit-specific bias, tube-stage topology, phase inverter, output transformer, speaker-load interaction, or cabinet response.
+- A separate envelope-based supply-sag approximation is now integrated after the oversampled preamp stage; it is deliberately not described as a complete valve power-stage model.
 - No claim of commercial amp equivalence is made.
 
 Next validation work:
