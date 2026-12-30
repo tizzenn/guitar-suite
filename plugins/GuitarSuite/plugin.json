@@ -31,6 +31,10 @@
     {
       "parameter": 4,
       "label": "Bypass"
+    },
+    {
+      "parameter": 5,
+      "label": "Amp"
     }
   ],
   "file32": "VST/guitar-suite-arm32.so",
