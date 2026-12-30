@@ -111,7 +111,7 @@ public:
     {
         inputGain_.snap(dbToGain(get(kInputTrim)));
         outputGain_.snap(dbToGain(get(kOutputTrim)));
-        drive_.snap(dbToGain(get(kDrive)));
+        drive_.snap(std::clamp(get(kDrive), 0.0f, 200.0f));
         mix_.snap(get(kMix) * 0.01f);
         active_.snap(getBool(kBypass) ? 0.0f : 1.0f);
         ampL_.reset();
