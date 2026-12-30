@@ -31,6 +31,8 @@ Initial DSP parameter sets now exist for all four metal archetypes and the MPC e
 - Gate: optional, with adjustable threshold/release and no hard chopping of sustained notes.
 - Output: loudness compensation so A/B comparisons are level-matched.
 
+The first Gate control is now implemented as a 0–100% hysteretic input gate before the preamp, with a smoothed attenuation floor. Factory programs use conservative starting amounts on selected high-gain voices. It still needs adjustment with real guitar pickup levels and the AG03 MK2 input chain; it must not cut sustained notes or soft picking.
+
 Default voicings should already sound finished; controls refine them rather than rescue a poor base tone.
 
 ## Other essential electric-guitar families
