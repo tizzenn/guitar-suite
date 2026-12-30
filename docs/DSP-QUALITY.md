@@ -150,3 +150,9 @@ The oversampled preamp stage now supports three selectable waveshaper curves:
 Amp voicings select among these curves as part of their starting settings; the oversampling and anti-alias filter remain common. The curves are bounded and have no dynamic allocation in the sample loop. Regression tests check asymmetry, zero-input DC behaviour, finite/bounded output at high Drive, and that the alternate curves differ from the symmetric baseline.
 
 These are deliberately lightweight nonlinear topologies, not transistor/tube circuit simulations. Switching the selected curve is currently a topology change at the next safe settings boundary; it is not yet crossfaded between parallel nonlinear paths. They need level-matched DI reamping and listening before their voicing assignments or defaults can be considered final.
+
+## Cascaded preamp gain stages
+
+The oversampled nonlinear block now supports an optional second waveshaping stage after the first. Both stages run at the same 2x rate before the decimation filter, so the added stage does not add another 15-sample host latency. It is disabled by default in generic settings and selectively enabled in higher-gain, crunch, grunge, punk, and breakup voicings with separate stage-two Drive and curve settings.
+
+Regression coverage checks that enabling the second stage changes the response, that both paths remain finite, and that all exposed voices retain their expected first-stage topology assignments. This is a more useful foundation for cascaded preamp gain than simply increasing a single Drive value, but it remains a pair of generic waveshapers rather than a circuit-specific multi-stage amplifier model. The extra nonlinear evaluations have not yet been profiled on MPC Live II; CPU measurement and level-matched DI reamping are required before finalizing these settings.
