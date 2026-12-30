@@ -1,49 +1,73 @@
 # MPC Plugin Builder SDK Integration
 
-## Verified upstream
+## Official SDK pinned for the initial prototype
 
-- Official repository: https://github.com/inmusic-software/mpc-plugin-builder-sdk
-- Upstream README: https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/main/README.md
-- Getting started: https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/main/GETTING_STARTED.md
-- Overview: https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/main/docs/overview.md
-- Supported devices: https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/main/docs/supported-devices.md
-- Legal notes: https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/main/docs/faq-and-legal.md
+- Repository: https://github.com/inmusic-software/mpc-plugin-builder-sdk
+- SDK release: **1.2**
+- Reviewed upstream commit: `0e1866d2bb7d7527b4a1bde532aa754516bd0544`
+- License: **MIT** (SDK repository license; bundled fonts in `tools/fonts/` have separate OFL terms).
+- Project license remains **GPL-3.0-only**. Do not copy SDK files into this repository unless their individual license and attribution requirements are preserved.
 
-The SDK documentation currently states that MPC Live II is supported in the 32-bit ARM device family, and that standalone external-plugin support requires MPC OS 3.10.1 or later with External Plugin Support enabled.
+This is a reviewed upstream revision for reproducibility, not yet a locally built or hardware-validated dependency. Before release, re-check upstream for fixes and deliberately update the pinned revision.
 
-## Actual plugin format
+## Supported hardware and plugin format
 
-An MPC external plugin is a Linux shared library implementing the VST 2.4 binary interface, packaged in an MPC plugin folder with a `plugin.json` manifest and optional JSON UI skin files. It is not a normal Windows/macOS/Linux desktop VST2 binary. The SDK provides a C++ framework that abstracts the host interface.
+The official SDK documentation lists MPC Live II in the 32-bit ARM MPC family. It builds the appropriate ARM32 library for MPC Live II and also supports the newer 64-bit MPC family from the same plugin source.
 
-For MPC Live II, the relevant target is the 32-bit ARM build. The SDK build tooling can produce device-specific binaries; use the official build scripts rather than inventing compiler flags or ABI settings.
+An MPC external plugin is a Linux shared library implementing the VST 2.4 binary interface, packaged in an MPC plugin folder with a `plugin.json` manifest and optional JSON UI skin files. It is not interchangeable with an ordinary desktop VST2 or VST3 binary.
+
+Standalone external-plugin support requires MPC OS 3.10.1 or later, with Enable Enhancements and External Plugin Support enabled. Third-party plugins execute inside the MPC process without a sandbox and can destabilize or crash the host.
 
 ## Desktop validation
 
-The current SDK documents desktop builds for MPC 3.11, with Windows and macOS plugin builds. Desktop support is useful for early validation, but it does not replace testing on physical MPC Live II hardware. Confirm the installed MPC Desktop version before attempting this step.
+SDK 1.2 documents desktop builds for MPC 3.11 on Windows and macOS (Intel and Apple silicon). The official MPC 3.11 software guide also documents loading plugins built with the MPC Plugin SDK.
 
-## Development environment
+Desktop validation is an intermediate step, not proof of standalone compatibility. Confirm the installed MPC Desktop version before attempting this step; the user's actual Desktop build has not yet been confirmed.
 
-The SDK's Getting Started guide specifies a Mac, Windows, or Linux development computer with Python 3.9+ and an AI coding agent. Its build script downloads the required Zig cross-compiler on first use.
+## Build environment and official first test
 
-The documented first check is to build the SDK's StereoDelay example using its official build script. Do this before adding custom DSP.
+The SDK Getting Started guide specifies:
+- macOS, Windows, or Linux development machine.
+- Python 3.9 or newer.
+- The SDK build script downloads its Zig cross-compiler on first use (approximately 50 MB).
+- Official reference build: `python tools/build.py examples/StereoDelay`.
+- Desktop build: `python tools/build.py examples/StereoDelay --desktop`.
+- Desktop installation: `python tools/mpc_local.py install examples/StereoDelay`.
+
+The reference build must finish with its validator reporting OK before Guitar Suite integration is treated as SDK-verified.
+
+## Host contract points that affect our implementation
+
+- MPC effect inserts use two inputs and two outputs.
+- Audio is 32-bit float, planar/non-interleaved, at 44.1 kHz.
+- Process calls may contain fewer frames than the announced maximum.
+- Processing is normally in place: read all input samples for a frame before writing output samples for that frame.
+- The audio callback must not allocate, lock, log, access files, or block.
+- Parameter changes may be concurrent with processing; use the SDK's parameter/state mechanisms.
+- Effects receive no MIDI.
+- The MPC does not open a plugin's own editor window; UI and Q-Link controls are described by JSON skins.
+- The SDK framework handles denormals around process calls.
 
 ## Safe integration policy
 
-- Treat the official inMusic repository as the source of truth.
-- Do not copy SDK implementation files into this GPL-3.0-only project unless their license explicitly permits that redistribution and the resulting combination is compatible.
-- Keep the SDK as an external development dependency or submodule only after reviewing its license and update policy.
-- Record the exact upstream commit/tag used for every release build.
-- Do not commit generated binaries, SDK toolchains, or proprietary assets.
-- Keep our DSP implementation separate from the SDK wrapper wherever the SDK permits.
-- Build and test the minimal SDK example before beginning the Guitar Suite audio engine.
-- Third-party plugins execute in-process and can crash or destabilize MPC. Save projects and test incrementally.
+- Treat the official inMusic repository at the pinned revision as the source of truth.
+- Do not copy SDK implementation files into this GPL-3.0-only project unless their license explicitly permits that redistribution and all notices are retained.
+- Keep the SDK as an external development dependency.
+- Record the exact upstream commit used for every release build.
+- Do not commit generated binaries, SDK toolchains, proprietary captures, IRs, or model weights.
+- Keep our DSP implementation separate from SDK host glue.
+- Build and test the upstream StereoDelay example before declaring the toolchain verified.
+- Build Guitar Suite with the SDK's official scripts and require the SDK validator to finish OK.
+- Validate first in MPC Desktop, then on physical MPC Live II.
 
-## Confirmed project target
+## Current project evidence
 
-**Primary hardware:** Akai MPC Live II (32-bit ARM).
+- MPC Live II support and the minimum standalone firmware requirement: **documented upstream**.
+- SDK 1.2 release and reviewed commit: **identified and pinned in this document**.
+- MPC Desktop support: **documented upstream for MPC 3.11**.
+- SDK reference example built locally: **not yet tested**.
+- Guitar Suite SDK build and validator: **not yet tested**.
+- MPC Desktop load: **not yet tested**.
+- Physical MPC Live II load/audio/performance: **not yet tested**.
 
-**Minimum documented standalone requirement:** MPC OS 3.10.1 or later, with Enable Enhancements and External Plugin Support enabled.
-
-**Desktop test route:** MPC 3.11 Desktop or later with compatible SDK desktop build support, subject to the installed platform/version.
-
-**Next engineering action:** obtain the current SDK, inspect its exact license and build scripts, build the upstream StereoDelay example, then create a minimal Guitar Suite plugin skeleton.
+The next engineering action is to obtain SDK 1.2 at the pinned commit, build the upstream StereoDelay reference example, then build and validate this project's minimal effect wrapper.
