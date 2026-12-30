@@ -1,6 +1,6 @@
 #pragma once
 
-#include "guitarsuite/dsp/SoftSaturator.hpp"
+#include "SoftSaturator.hpp"
 
 #include <array>
 #include <cstddef>
