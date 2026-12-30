@@ -363,6 +363,31 @@ int main() {
             return fail("All amp voicings must have distinct responses");
     }
 
+    // Exercise repeated amp-voice retunes before the 15 ms interpolation
+    // completes, matching real users scrolling through voices quickly.
+    guitarsuite::dsp::AmpPreamp transitionAmp;
+    transitionAmp.prepare(48000.0);
+    for (int pass = 0; pass < 2; ++pass) {
+        for (std::size_t step = 0; step < ampVoicings.size(); ++step) {
+            const std::size_t index = (pass == 0)
+                ? step : (ampVoicings.size() - 1 - step);
+            transitionAmp.setSettings(
+                guitarsuite::dsp::settingsFor(ampVoicings[index]));
+            for (int n = 0; n < 256; ++n) {
+                const float time = static_cast<float>(n) / 48000.0f;
+                const float inputSample = 0.22f * std::sin(
+                    2.0f * 3.14159265358979323846f * 110.0f * time)
+                    + 0.12f * std::sin(
+                    2.0f * 3.14159265358979323846f * 880.0f * time)
+                    + 0.05f * std::sin(
+                    2.0f * 3.14159265358979323846f * 4100.0f * time);
+                const float output = transitionAmp.processSample(inputSample);
+                if (!std::isfinite(output) || std::abs(output) > 2.0f)
+                    return fail("Rapid amp-voice transition stability test failed");
+            }
+        }
+    }
+
     // Power-stage supply sag should respond to sustained level and recover
     // after the signal stops. This is a dynamics prototype, not a tube model.
     guitarsuite::dsp::PowerStageSag sagOff;
