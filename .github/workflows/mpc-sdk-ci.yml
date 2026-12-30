@@ -49,18 +49,18 @@ jobs:
 
           ui = json.loads(Path("plugins/GuitarSuite/ui.json").read_text())
           assert ui.get("kit") == "mpc-red"
-          assert ui.get("qlinkGroups") == "rows"
+          assert ui.get("qlinkGroups") == "columns"
           pages = ui.get("pages", [])
           assert [page["name"] for page in pages] == ["AMP"]
-          for page in pages:
-              controls = page["controls"]
-              assert len(page["name"]) <= 8
-              assert len(controls) <= 16 and len(controls) % 4 == 0
           controls = pages[0]["controls"]
+          assert len(controls) == 16
           slot = lambda item: item if item == "empty" else item["param"]
-          assert [slot(item) for item in controls] == [
-              "Amp", "Drive", "Input", "Output",
-              "Mix", "Gate", "Bypass", "empty",
+          columns = [[slot(controls[row * 4 + col]) for row in range(4)] for col in range(4)]
+          assert columns == [
+              ["Amp", "Drive", "Input", "Output"],
+              ["Mix", "Gate", "Bypass", "empty"],
+              ["empty", "empty", "empty", "empty"],
+              ["empty", "empty", "empty", "empty"],
           ]
           by_name = {
               item["param"]: item for item in controls
