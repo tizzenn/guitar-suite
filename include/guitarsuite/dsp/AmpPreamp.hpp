@@ -3,6 +3,7 @@
 #include "Biquad.hpp"
 #include "CabinetFir.hpp"
 #include "OversampledSaturator2x.hpp"
+#include "NoiseGate.hpp"
 #include "PowerStageSag.hpp"
 
 #include <algorithm>
@@ -27,6 +28,7 @@ public:
         float midDb = 0.0f;
         float trebleDb = 0.0f;
         float outputLowPassHz = 10000.0f;
+        float gateThresholdDb = -100.0f;
         float cabinetHighPassHz = 70.0f;
         float cabinetLowPassHz = 7000.0f;
         float cabinetPresenceDb = 1.0f;
@@ -43,6 +45,7 @@ public:
             ? std::clamp(sampleRate, 8000.0, 192000.0) : 48000.0;
         reset();
         powerStage_.prepare(sampleRate_);
+        noiseGate_.prepare(sampleRate_);
         setSettings(Settings{});
     }
 
@@ -64,6 +67,10 @@ public:
         const float cabinetBodyDb = finiteClamp(
             settings.cabinetBodyDb, -6.0f, 6.0f, 0.0f);
         drive_ = finiteClamp(settings.drive, 1.0f, 64.0f, 8.0f);
+        NoiseGate::Settings gateSettings;
+        gateSettings.thresholdDb = finiteClamp(
+            settings.gateThresholdDb, -100.0f, -25.0f, -100.0f);
+        noiseGate_.setSettings(gateSettings);
 
         const int coefficientSmoothingSamples = std::clamp(
             static_cast<int>(std::lround(sampleRate_ * 0.015)), 1, 8192);
@@ -108,7 +115,12 @@ public:
         powerStage_.setSettings(powerSettings);
     }
 
+    void setGateThresholdDb(float thresholdDb) noexcept {
+        noiseGate_.setThresholdDb(thresholdDb);
+    }
+
     void reset() noexcept {
+        noiseGate_.reset();
         inputHighPass_.reset();
         preampLowPass_.reset();
         outputLowPass_.reset();
@@ -142,7 +154,8 @@ public:
     // amount to follow that smoothed control.
     [[nodiscard]] float processSample(float input, float drive,
                                       float& delayedDry) noexcept {
-        const float safeInput = std::isfinite(input) ? input : 0.0f;
+        const float finiteInput = std::isfinite(input) ? input : 0.0f;
+        const float safeInput = noiseGate_.processSample(finiteInput);
         const float preFiltered = preampLowPass_.processSample(
             inputHighPass_.processSample(safeInput));
         const float saturated = saturator_.processSample(preFiltered, drive, delayedDry);
@@ -166,6 +179,7 @@ private:
 
     double sampleRate_ = 48000.0;
     float drive_ = 8.0f;
+    NoiseGate noiseGate_;
     Biquad inputHighPass_;
     Biquad preampLowPass_;
     Biquad outputLowPass_;
