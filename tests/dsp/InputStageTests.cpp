@@ -89,6 +89,31 @@ int main() {
         !(stronger > moderate) || !std::isfinite(stronger))
         return fail("Soft saturator symmetry/monotonicity test failed");
 
+    using guitarsuite::dsp::SaturationMode;
+    const float asymPositive = SoftSaturator::processSample(
+        0.5f, 18.0f, SaturationMode::Asymmetric);
+    const float asymNegative = SoftSaturator::processSample(
+        -0.5f, 18.0f, SaturationMode::Asymmetric);
+    const float hardPositive = SoftSaturator::processSample(
+        0.5f, 18.0f, SaturationMode::Harder);
+    if (!std::isfinite(asymPositive) || !std::isfinite(asymNegative) ||
+        !std::isfinite(hardPositive) ||
+        std::abs(asymPositive - std::abs(asymNegative)) < 0.02f ||
+        std::abs(hardPositive - SoftSaturator::processSample(0.5f, 18.0f)) < 0.02f ||
+        !near(SoftSaturator::processSample(0.0f, 18.0f,
+                   SaturationMode::Asymmetric), 0.0f))
+        return fail("Distinct saturation topology / zero-DC test failed");
+
+    for (const auto mode : {SaturationMode::Symmetric,
+                            SaturationMode::Asymmetric,
+                            SaturationMode::Harder}) {
+        for (const float sample : {-4.0f, -1.0f, -0.5f, 0.0f, 0.5f, 1.0f, 4.0f}) {
+            const float shaped = SoftSaturator::processSample(sample, 64.0f, mode);
+            if (!std::isfinite(shaped) || std::abs(shaped) > 1.5001f)
+                return fail("Saturation topology bounded-output test failed");
+        }
+    }
+
     if (!near(SoftSaturator::processSample(0.5f, 0.0f),
               SoftSaturator::processSample(0.5f, 1.0f)) ||
         !near(SoftSaturator::processSample(0.5f, 1000.0f),
