@@ -10,8 +10,9 @@
 namespace guitarsuite::dsp {
 
 // First amp-preamp signal-chain prototype. It is intentionally a building
-// block, not a finished amplifier: no power-stage sag, speaker interaction,
-// cabinet convolution or circuit-specific gain stages yet.
+// block, not a finished amplifier: the envelope-based supply-sag approximation
+// is present, but circuit-specific power stages, speaker interaction and
+// cabinet convolution are not implemented yet.
 class AmpPreamp final {
 public:
     struct Settings {
