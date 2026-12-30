@@ -96,16 +96,18 @@ public:
             const float wet = mix_.process();
             const float active = active_.process();
 
-            // The current processor is intentionally transparent. This defines
-            // the future topology: input trim -> DSP -> dry/wet -> output trim.
-            const float preL = dryL * input;
-            const float preR = dryR * input;
-            const float processedL = (preL + (preL - preL) * wet) * output;
-            const float processedR = (preR + (preR - preR) * wet) * output;
+            // The current processor is intentionally a gain-only parallel path. Input
+            // trim feeds the wet branch, Mix blends it with the untrimmed dry
+            // branch, and Output trim controls the combined signal. Future DSP
+            // modules will sit after input trim and before this blend.
+            const float wetL = dryL * input;
+            const float wetR = dryR * input;
+            const float blendedL = (dryL + (wetL - dryL) * wet) * output;
+            const float blendedR = (dryR + (wetR - dryR) * wet) * output;
 
             // Smoothed bypass avoids an abrupt discontinuity when toggled.
-            outL[frame] = dryL + (processedL - dryL) * active;
-            outR[frame] = dryR + (processedR - dryR) * active;
+            outL[frame] = dryL + (blendedL - dryL) * active;
+            outR[frame] = dryR + (blendedR - dryR) * active;
         }
     }
 
