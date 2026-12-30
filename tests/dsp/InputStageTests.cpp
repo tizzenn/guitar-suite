@@ -4,6 +4,7 @@
 #include "guitarsuite/dsp/Biquad.hpp"
 #include "guitarsuite/dsp/AmpPreamp.hpp"
 #include "guitarsuite/dsp/AmpVoicing.hpp"
+#include "guitarsuite/dsp/NoiseGate.hpp"
 
 #include <algorithm>
 #include <array>
@@ -126,6 +127,37 @@ int main() {
                   std::numeric_limits<float>::infinity()),
               SoftSaturator::processSample(0.5f, 1.0f)))
         return fail("Soft saturator non-finite input test failed");
+
+    // Noise gate: disabled transparency, hysteretic opening/holding,
+    // smoothed closing, and reduction of low-level input noise.
+    guitarsuite::dsp::NoiseGate gate;
+    gate.prepare(48000.0);
+    if (!near(gate.processSample(0.25f), 0.25f))
+        return fail("Noise gate disabled transparency test failed");
+    guitarsuite::dsp::NoiseGate::Settings gateSettings;
+    gateSettings.thresholdDb = -40.0f;
+    gateSettings.hysteresisDb = 6.0f;
+    gateSettings.floorDb = -60.0f;
+    gate.setSettings(gateSettings);
+    for (int n = 0; n < 24000; ++n)
+        (void)gate.processSample(0.001f);
+    if (gate.isOpen() || !(gate.gain() < 0.01f))
+        return fail("Noise gate low-level attenuation test failed");
+    for (int n = 0; n < 12000; ++n)
+        (void)gate.processSample(0.1f);
+    if (!gate.isOpen() || !(gate.gain() > 0.95f))
+        return fail("Noise gate signal opening test failed");
+    for (int n = 0; n < 3000; ++n)
+        (void)gate.processSample(0.006f);
+    if (!gate.isOpen())
+        return fail("Noise gate hysteresis hold test failed");
+    for (int n = 0; n < 24000; ++n)
+        (void)gate.processSample(0.0f);
+    if (gate.isOpen() || !(gate.gain() < 0.01f))
+        return fail("Noise gate release/closing test failed");
+    if (!near(gate.processSample(std::numeric_limits<float>::quiet_NaN()), 0.0f) ||
+        !std::isfinite(gate.processSample(0.1f)))
+        return fail("Noise gate non-finite recovery test failed");
 
     // The dry branch must be delayed by exactly the latency reported to MPC.
     guitarsuite::dsp::OversampledSaturator2x oversampled;
