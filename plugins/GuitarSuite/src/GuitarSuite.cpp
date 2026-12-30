@@ -97,6 +97,7 @@ public:
         drive_.setTime(20.0f, sampleRate);
         mix_.setTime(20.0f, sampleRate);
         active_.setTime(10.0f, sampleRate);
+        ampDrive_.setTime(20.0f, sampleRate);
         inputGain_.snap(1.0f);
         outputGain_.snap(1.0f);
         drive_.snap(100.0f);
@@ -105,6 +106,7 @@ public:
         ampL_.prepare(sampleRate);
         ampR_.prepare(sampleRate);
         applyAmpVoice(getInt(kAmpVoice));
+        ampDrive_.snap(activeAmpDrive_);
     }
 
     void reset() override
@@ -117,6 +119,7 @@ public:
         ampL_.reset();
         ampR_.reset();
         applyAmpVoice(getInt(kAmpVoice));
+        ampDrive_.snap(activeAmpDrive_);
     }
 
     void process(mpc::ProcessContext& ctx) override
@@ -136,6 +139,7 @@ public:
         drive_.setTarget(std::clamp(get(kDrive), 0.0f, 200.0f));
         mix_.setTarget(std::clamp(get(kMix) * 0.01f, 0.0f, 1.0f));
         active_.setTarget(getBool(kBypass) ? 0.0f : 1.0f);
+        ampDrive_.setTarget(activeAmpDrive_);
 
         const float* inL = ctx.inputs[0];
         const float* inR = ctx.inputs[1];
@@ -157,7 +161,8 @@ public:
             const float input = inputGain_.process();
             const float output = outputGain_.process();
             const float driveMultiplier = drive_.process() * 0.01f;
-            const float drive = std::clamp(activeAmpDrive_ * driveMultiplier, 1.0f, 64.0f);
+            const float voiceDrive = ampDrive_.process();
+            const float drive = std::clamp(voiceDrive * driveMultiplier, 1.0f, 64.0f);
             const float wet = mix_.process();
             const float active = active_.process();
 
@@ -211,6 +216,7 @@ private:
     mpc::dsp::Smoother drive_;
     mpc::dsp::Smoother mix_;
     mpc::dsp::Smoother active_;
+    mpc::dsp::Smoother ampDrive_;
     int activeAmpVoice_ = -1;
     float activeAmpDrive_ = 8.0f;
     guitarsuite::dsp::AmpPreamp ampL_;
