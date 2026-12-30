@@ -18,7 +18,7 @@
 
 ## Milestone 2 — DSP foundation
 - [x] Create initial host-independent DSP core and unit-test harness.
-- [ ] Complete input/output trim, meters, smoothing, filters, and safe gain staging (input trim and smoothing prototype exists; meters/filters remain).
+- [ ] Complete input/output trim, meters, smoothing, filters, and safe gain staging (input trim, smoothing, RBJ biquad filters, and a first filtered amp-preamp prototype exist; meters and production integration remain).
 - [ ] Establish real-time thread-safety rules and automated tests.
 - [ ] Measure baseline CPU and latency.
 
@@ -29,7 +29,7 @@
 - [ ] Validate Spanish guitar, ukulele, and bass input cases.
 
 ## Milestone 4 — electric amp and cabinet engine
-- [ ] Prototype nonlinear stages and oversampling options.
+- [x] Prototype a 2x oversampled nonlinear stage and first filtered preamp chain; 4x comparison and circuit-specific modelling remain.
 - [ ] Compare modelling approaches through controlled listening.
 - [ ] Implement cabinet IR convolution after resource and CPU budgets are known.
 - [ ] Validate dynamic response and aliasing on hardware.
