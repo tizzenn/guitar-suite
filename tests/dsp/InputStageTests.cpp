@@ -311,11 +311,11 @@ int main() {
         const float inputSample = 0.22f * std::sin(2.0f * 3.14159265358979323846f * 110.0f * time)
                                 + 0.12f * std::sin(2.0f * 3.14159265358979323846f * 880.0f * time)
                                 + 0.05f * std::sin(2.0f * 3.14159265358979323846f * 4100.0f * time);
-        std::array<float, 4> outputs{};
+        std::array<float, 7> outputs{};
         for (std::size_t i = 0; i < metalAmps.size(); ++i) {
             outputs[i] = metalAmps[i].processSample(inputSample);
             if (!std::isfinite(outputs[i]))
-                return fail("Metal amp voicing produced non-finite output");
+                return fail("Amp voicing produced non-finite output");
         }
         std::size_t pair = 0;
         for (std::size_t i = 0; i < outputs.size(); ++i) {
