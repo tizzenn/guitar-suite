@@ -1,0 +1,115 @@
+# Electric Amp & Distortion Voicing Plan
+
+Status: product specification; not a claim that these amplifier voices are implemented or hardware-validated.
+
+## Product goal
+
+Guitar Suite should provide a small set of genuinely distinct, high-quality amplifier voices rather than a large list of near-duplicates. Four dedicated high-gain voices are a core requirement. They must remain articulate under fast palm-muted riffs, low tunings and dense chords, while also offering convincing sustain for leads.
+
+The target is the MPC Live II as a standalone instrument. DSP cost, memory, latency and thermal/CPU headroom are design constraints. The Yamaha AG03 MK2 is the clean input reference; disable its amp simulation, compressor/EQ and reverb when evaluating Guitar Suite.
+
+## Four dedicated metal voices
+
+These are original voicing targets, not copies or claims of affiliation with commercial amplifiers.
+
+| ID | Working name | Character and intended use |
+|---|---|---|
+| METAL-1 | Modern Tight | Very tight low end, fast transient, controlled saturation, clear pick attack and separated low-string notes. Modern rhythm, drop tunings and precise palm mutes. |
+| METAL-2 | Modern Lead | More sustain and harmonic density, singing upper mids, smooth but present top end. Lead lines, legato and modern heavy rhythm with more saturation. |
+| METAL-3 | Thrash Edge | Aggressive upper mids, dry punch, quick gate response and less low-end bloom. Classic thrash, speed metal, crossover and punk-metal. |
+| METAL-4 | Doom / Sludge | Thick low mids, slower-feeling compression, dense harmonics and optional fuzzy edge. Doom, sludge, stoner and massive single-note riffs; must not become an indistinct low-frequency wash. |
+
+Each voice must have its own gain structure, frequency shaping, dynamic response and power-stage behaviour. Merely changing EQ or gain on one shared saturator does not count as four models.
+
+### Metal controls
+
+- Gain: useful range without a narrow unusable maximum; preserve pick dynamics at moderate settings.
+- Tight: controls preamp low-frequency damping / low-end restraint, not just a static bass cut.
+- Bite: upper-mid attack and pick definition.
+- Depth: power-stage low-frequency weight, kept under control.
+- Presence: high-frequency power-stage feedback character.
+- Gate: optional, with adjustable threshold/release and no hard chopping of sustained notes.
+- Output: loudness compensation so A/B comparisons are level-matched.
+
+Default voicings should already sound finished; controls refine them rather than rescue a poor base tone.
+
+## Other essential electric-guitar families
+
+Provide these as distinct amp voices or carefully differentiated variants:
+
+1. American clean: wide, clear headroom; glassy attack; articulate chords and pedals.
+2. Blackface-style clean: sparkling top, scooped/controlled mids, firm low end; country, funk, pop and clean ambient.
+3. British chime: bright upper mids, harmonic shimmer and edge-of-breakup response; indie, pop and jangly rhythm.
+4. British classic crunch: elastic mids, responsive breakup and strong chord identity; classic rock and hard rock.
+5. British hot-rodded lead: thicker sustain and focused mids; hard rock and melodic leads.
+6. American modern high gain: firm low end, smooth saturation and a broad but controlled response for contemporary rock/metal outside the four signature metal voices.
+7. Vintage combo / tweed-like breakup: softer compression, woody mids and touch-sensitive grit; blues, roots and garage.
+8. Boutique smooth overdrive: rounded clipping, vocal mids and responsive cleanup; blues, fusion and expressive lead.
+9. Optional gritty solid-state / punk voice: direct, abrasive and fast; punk, alternative and grunge.
+
+These names describe tonal families, not exact emulations of named products. Avoid trademarked model names and avoid implying endorsement.
+
+## Gain and drive strategy
+
+The four metal voices are amplifier channels, not four arbitrary distortion pedals. The signal path should support optional preamp pedals/boost before the amp, amp preamp distortion, power-stage saturation and cabinet/IR coloration as separate concepts.
+
+- A clean boost / tight overdrive can reduce bass before the amp and push the front end.
+- Distortion character must be shaped by nonlinear stages and their filtering/dynamics, not by EQ alone.
+- Use oversampling/anti-alias filtering around nonlinear stages. Evaluate 2x and 4x on the actual MPC ARM target before selecting the production setting.
+- Keep dry/wet or parallel paths phase-aligned when used.
+- Cabinet and microphone IR selection is essential to finished high-gain sound; raw preamp output is not an acceptable final metal tone.
+- Add a noise gate only as a musical, controllable utility; do not hide hiss or instability with an aggressive default gate.
+
+## Cabinet and speaker direction
+
+Build a compact, curated IR library with level-matched options:
+- tight modern 4x12 character for METAL-1;
+- broader/smoother 4x12 character for METAL-2;
+- aggressive mid-forward 4x12 character for METAL-3;
+- larger low-mid / vintage-style 4x12 character for METAL-4;
+- open-back 1x12 and 2x12 clean/combo options;
+- British 2x12 and 4x12 options for chime/crunch;
+- speaker/mic/position variations only where they are audibly meaningful.
+
+Use properly licensed IRs or create original captures. No unlicensed commercial captures. Provide a sensible default cab per amp voice.
+
+## Preset families
+
+Metal:
+- Tight Modern Rhythm
+- Tight Drop-Tuned
+- Modern Lead Sustain
+- Modern Heavy
+- Thrash Rhythm
+- Thrash Lead
+- Doom Wall
+- Sludge Fuzz
+
+Classic/everyday:
+- Sparkling Clean
+- Warm Clean
+- Edge of Breakup
+- British Chime
+- Classic Crunch
+- Hard Rock Rhythm
+- Blues Drive
+- Boutique Lead
+- Grunge Raw
+- Punk Attack
+- Funk Clean
+- Indie Jangle
+- Ambient Swell
+
+Presets are starting points and remain fully editable. The initial preset count should be useful, not padded; quality and distinctiveness take priority over a target count.
+
+## Validation gates
+
+No voice is considered finished until it passes:
+1. Level-matched A/B tests against the other Guitar Suite voices.
+2. DI reamping with single notes, open chords, dense chords, palm mutes, pick dynamics and sustained notes.
+3. Low-tuning tests for intermodulation and low-end blur.
+4. Spectral/alias measurements at representative gain levels.
+5. CPU, memory and latency measurements on the MPC Live II target, not only a desktop runner.
+6. Listening tests at matched loudness through headphones and monitors.
+
+Do not claim parity with commercial modelers or boutique hardware until independently tested on real hardware. First build one excellent voice end-to-end (preamp + power stage + cab), then derive and validate the four distinct metal archetypes and the classic families.
