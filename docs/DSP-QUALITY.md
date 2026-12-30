@@ -168,3 +168,11 @@ During a curve transition, more than one waveshaper may be evaluated for each ov
 A speaker-response filter stage now sits after the amp tone controls and before the optional cabinet FIR. It provides bounded, smoothed high-pass and low-pass filtering plus broad body and presence shaping. Each amp voicing has its own starting cabinet-response settings. The stage is deliberately described as cabinet-tone approximation, not an impulse-response or physical speaker model. The short FIR remains an optional final coloration slot and still has no factory IR content.
 
 Regression tests verify that changing cabinet response alters the output while keeping it finite. Frequency-response sweeps, measured cabinet IR comparisons, and level-matched listening are still required; the current filter shapes are engineering starting points, not final speaker matches.
+
+## Hysteretic input noise gate
+
+A lightweight input gate now sits before the amp preamp filters and nonlinear stages. It uses a smoothed envelope detector, separate open/close thresholds (hysteresis), a configurable attenuation floor, and independent detector/gain attack-release timing. The gate can be disabled completely and is designed to attenuate idle noise rather than hard-mute individual samples.
+
+The MPC wrapper exposes Gate as a 0–100% control; factory programs use conservative starting amounts for higher-gain voices and leave clean programs disabled. The threshold is relative to the post-Input-trim signal, so users should set Input first and then adjust Gate just high enough to reduce idle noise without cutting sustained notes or soft picking. Regression tests cover disabled transparency, low-level attenuation, signal opening, hysteresis hold, release/closing, and non-finite recovery.
+
+The gate is a downward expander prototype, not a studio denoiser. Its defaults still require testing with real pickups, the Yamaha AG03 MK2 input chain, and the user's actual noise floor.
