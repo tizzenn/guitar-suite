@@ -2,7 +2,7 @@
 
 A high-quality, multi-instrument audio effects plugin designed primarily for standalone Akai MPC hardware, with the MPC Live II as the first target.
 
-**Project status:** fourteen selectable amp voicings, three 2x-oversampled nonlinear curves, an optional cascaded second gain stage, smoothed topology transitions, filter/EQ, envelope-based sag approximation, and a short cabinet FIR prototype are in the repository. DSP regression CI is passing. The SDK 1.2 build and official validator have passed on the first nonlinear-topology revision; the latest cascaded-stage/morph revision is undergoing a fresh SDK build. No physical MPC Live II listening or performance validation has been completed.
+**Project status:** fourteen selectable amp voicings, three 2x-oversampled nonlinear curves, an optional cascaded second gain stage, smoothed topology transitions, filter/EQ, dedicated cabinet-tone shaping, envelope-based sag approximation, and a short cabinet FIR prototype are in the repository. DSP regression CI is passing. The SDK 1.2 build and official validator have passed on the first nonlinear-topology revision; the latest cascaded-stage/morph revision is undergoing a fresh SDK build. No physical MPC Live II listening or performance validation has been completed.
 
 ## Product goals
 
