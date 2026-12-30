@@ -6,7 +6,7 @@
 - [x] Define instrument profiles, workflow modes, and sound-quality principles.
 - [ ] Obtain and inspect the current official Akai MPC Plugin SDK package and license.
 - [x] Confirm MPC Live II support, minimum MPC OS 3.10.1, 32-bit ARM target, VST2.4 ABI wrapper, packaging, and deployment procedure from official documentation.
-- [ ] Confirm whether the same project can be built for MPC Desktop as a development target.
+- [x] Confirm from SDK 1.2 and MPC 3.11 documentation that desktop builds are supported; the installed MPC Desktop version still needs confirmation.
 - [ ] Record SDK version and toolchain reproducibly.
 
 ## Milestone 1 — minimal host integration
@@ -17,8 +17,8 @@
 - [ ] Record CPU, memory, latency, and stability.
 
 ## Milestone 2 — DSP foundation
-- [ ] Create host-independent DSP core and unit-test harness.
-- [ ] Implement input/output trim, meters, smoothing, filters, and safe gain staging.
+- [x] Create initial host-independent DSP core and unit-test harness.
+- [ ] Complete input/output trim, meters, smoothing, filters, and safe gain staging (input trim and smoothing prototype exists; meters/filters remain).
 - [ ] Establish real-time thread-safety rules and automated tests.
 - [ ] Measure baseline CPU and latency.
 
