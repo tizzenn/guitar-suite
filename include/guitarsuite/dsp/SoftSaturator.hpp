@@ -10,8 +10,9 @@ namespace guitarsuite::dsp {
 // magnitude of 1 maps close to 1, giving a predictable full-scale reference.
 // This makeup normalization increases small-signal gain as Drive rises.
 //
-// This is deliberately not marketed as an alias-free amp model. Oversampling
-// and anti-alias filtering are a separate, measured follow-up stage.
+// This is a nonlinear primitive, not a complete amp model. The current MPC
+// wrapper surrounds it with a measured 2x oversampling / anti-alias stage; a
+// production amp still needs distinct pre/post filtering, power-stage and cab.
 class SoftSaturator final {
 public:
     [[nodiscard]] static float processSample(float input, float drive) noexcept {
