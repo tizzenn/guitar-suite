@@ -291,19 +291,21 @@ int main() {
     if (!(dynamicDriveDifference > 0.1))
         return fail("Amp preamp dynamic-drive response test failed");
 
-    // Four metal voices must be measurably different configurations, not
-    // aliases of one preset name. Compare their complete prototype responses.
+    // All seven exposed amp voices must be measurably different configurations,
+    // not aliases of one preset name. Compare their complete prototype responses.
     using guitarsuite::dsp::AmpVoicing;
-    constexpr std::array<AmpVoicing, 4> metalVoicings{
+    constexpr std::array<AmpVoicing, 7> metalVoicings{
         AmpVoicing::ModernTight, AmpVoicing::ModernLead,
-        AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge
+        AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge,
+        AmpVoicing::BritishClassicCrunch, AmpVoicing::VintageComboBreakup,
+        AmpVoicing::GrittyPunk
     };
-    std::array<guitarsuite::dsp::AmpPreamp, 4> metalAmps;
+    std::array<guitarsuite::dsp::AmpPreamp, 7> metalAmps;
     for (std::size_t i = 0; i < metalAmps.size(); ++i) {
         metalAmps[i].prepare(48000.0);
         metalAmps[i].setSettings(guitarsuite::dsp::settingsFor(metalVoicings[i]));
     }
-    std::array<double, 6> pairwiseDifferences{};
+    std::array<double, 21> pairwiseDifferences{};
     for (int n = 0; n < 8192; ++n) {
         const float time = static_cast<float>(n) / 48000.0f;
         const float inputSample = 0.22f * std::sin(2.0f * 3.14159265358979323846f * 110.0f * time)
@@ -327,7 +329,7 @@ int main() {
     }
     for (const double difference : pairwiseDifferences) {
         if (!(difference > 0.5))
-            return fail("Metal amp voicings are not sufficiently distinct");
+            return fail("Amp voicings are not sufficiently distinct");
     }
 
     // Power-stage supply sag should respond to sustained level and recover
