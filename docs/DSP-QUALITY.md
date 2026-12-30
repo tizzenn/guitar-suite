@@ -86,7 +86,7 @@ Implemented:
 - A spectral regression test using a 0.8-amplitude sine at 0.2 cycles/sample and Drive 16. The test requires the folded third-harmonic component at 0.4 cycles/sample to be at least 20 dB below the non-oversampled reference, while keeping the fundamental within 10%.
 
 Known limitations:
-- The current spectral regression covers one high-drive operating point; it is not a full frequency/level sweep.
+- The spectral regression includes a stringent 20 dB alias-reduction point plus a broader sweep across three near-Nyquist third-harmonic frequencies, two input levels and all three waveshaper curves. It is still not a substitute for a high-rate offline reference or listening tests.
 - CPU cost has not yet been measured on the MPC Live II processor. Desktop CI timings are not a substitute for target-device profiling.
 - Its full-scale normalization raises small-signal gain as Drive increases; use Input and Output staging and level-matched comparisons when evaluating it.
 - It still has no circuit-specific bias, tube-stage topology, phase inverter, output transformer, speaker-load interaction, or cabinet response.
