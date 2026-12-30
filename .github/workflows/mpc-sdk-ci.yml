@@ -39,10 +39,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build ARM plugins and run the official validator
+      - name: Build the official StereoDelay reference example
         working-directory: mpc-plugin-sdk
-        run: |
-          python tools/build.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --target all --verbose
+        run: python tools/build.py examples/StereoDelay --target all
+
+      - name: Build Guitar Suite and run the official validator
+        working-directory: mpc-plugin-sdk
+        run: python tools/build.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --target all --verbose
 
       - name: Upload validated MPC plugin package
         uses: actions/upload-artifact@v4
