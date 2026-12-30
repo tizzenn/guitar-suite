@@ -162,3 +162,9 @@ Regression coverage checks that enabling the second stage changes the response, 
 Primary and secondary saturation curves now morph between the three supported curves over the same 15 ms transition window used by the amp filters. The optional second stage also ramps its wet contribution and Drive when being enabled, disabled or retargeted. The morph uses fixed three-element weight arrays and fixed filter state; it adds no host-rate latency and allocates no memory in the audio callback. Regression tests exercise interrupted topology changes and stage-two activation/deactivation.
 
 During a curve transition, more than one waveshaper may be evaluated for each oversampled point. This is a temporary CPU increase, and the worst-case transition cost has not yet been profiled on MPC Live II. The transition logic reduces abrupt changes; it does not prove that every rapid preset switch is perceptually click-free.
+
+## Dedicated cabinet-tone stage
+
+A speaker-response filter stage now sits after the amp tone controls and before the optional cabinet FIR. It provides bounded, smoothed high-pass and low-pass filtering plus broad body and presence shaping. Each amp voicing has its own starting cabinet-response settings. The stage is deliberately described as cabinet-tone approximation, not an impulse-response or physical speaker model. The short FIR remains an optional final coloration slot and still has no factory IR content.
+
+Regression tests verify that changing cabinet response alters the output while keeping it finite. Frequency-response sweeps, measured cabinet IR comparisons, and level-matched listening are still required; the current filter shapes are engineering starting points, not final speaker matches.
