@@ -1,22 +1,41 @@
 # Guitar Suite — MPC host prototype
 
-This is the first MPC SDK wrapper prototype. It is intentionally limited to input trim, output trim, dry/wet mix, and bypass so host integration can be validated before the larger DSP engine is introduced.
+Guitar Suite targets the Akai MPC Plugin SDK 1.2 and MPC Live II standalone. It is not a generic desktop VST build.
+
+## Current signal path
+
+- Input trim with smoothed gain.
+- Input high-pass and preamp bandwidth filtering.
+- 2x oversampled nonlinear saturation.
+- Envelope-based supply-sag approximation with attack/release behaviour.
+- Output low-pass and broad bass/mid/treble shaping.
+- Latency-aligned dry/wet Mix and smoothed Bypass.
+- Stereo processing with one fixed DSP instance per channel.
+
+The DSP core also contains seven starting amp-voicing parameter sets, including four metal directions: Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. These are currently DSP prototypes, not selectable factory presets in the MPC interface and not finished circuit models.
+
+## Not yet implemented or validated
+
+- Circuit-specific multi-stage preamp and power-amp models.
+- Phase-inverter, output-transformer and speaker-load interaction.
+- Cabinet impulse-response loading and convolution.
+- Selectable amp/preset control in the MPC UI.
+- Performance profiling and listening validation on physical MPC Live II.
+- Long-duration hardware stability and preset/state-recall verification.
+
+Do not interpret the envelope-based sag approximation as a complete valve power-stage model, or the voicing parameter sets as commercial amplifier clones.
 
 ## Build
 
-Build with the current official inMusic MPC Plugin Builder SDK. Follow its Getting Started guide and build/validation commands; do not compile this source as an ordinary desktop VST.
-
-The SDK build tooling and headers are not vendored in this repository. Clone the official SDK, copy this folder to its `plugins/GuitarSuite` directory, then run `python tools/build.py plugins/GuitarSuite`. Confirm the exact command and validator output against the SDK version in use before treating the build as release-ready.
+Build with the pinned official inMusic MPC Plugin Builder SDK 1.2. The SDK is intentionally not vendored in this repository. Follow its Getting Started guide and use its build and validation tooling.
 
 ## Validation checklist
 
-- [ ] SDK validator accepts the manifest and UI.
-- [ ] Build succeeds for MPC Live II 32-bit ARM.
-- [ ] Loads in MPC 3.11 Desktop as an External Plugin.
-- [ ] Loads in MPC Live II with MPC OS 3.10.1+ and External Plugin Support enabled.
-- [ ] Mono and stereo routing behave correctly.
-- [ ] Parameter changes are smooth and state/preset recall works.
-- [ ] No clipping or unexpected level changes at unity settings.
-- [ ] CPU, memory, latency, and long-duration stability are measured on hardware.
+- [x] Official SDK validator accepts the current plugin package (latest successful run is linked from the repository Actions tab).
+- [x] Build succeeds for the SDK's supported MPC ARM targets.
+- [ ] Load and test in MPC Desktop.
+- [ ] Load and test on physical MPC Live II with MPC OS 3.10.1+ and External Plugin Support enabled.
+- [ ] Verify mono/stereo routing, parameter changes, state/preset recall and bypass.
+- [ ] Measure CPU, memory, latency and long-duration stability on hardware.
 
-This prototype is not the finished Guitar Suite sound engine.
+This remains an engineering prototype until the physical-device release gates are complete.
