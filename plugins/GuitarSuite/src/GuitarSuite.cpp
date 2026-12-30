@@ -1,9 +1,9 @@
 // GuitarSuite.cpp
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// MPC host integration prototype: filtered preamp, 2x oversampled
-// nonlinear stage and latency-aligned parallel mix. This is not yet the
-// finished amp/cabinet engine.
+// MPC host integration prototype: selectable amp voicings, filtered preamp,
+// 2x oversampled nonlinear stage and latency-aligned parallel mix. The
+// power-stage and cabinet stages remain bounded DSP prototypes.
 
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
@@ -11,6 +11,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <vector>
 
 class GuitarSuite final : public mpc::Plugin
 {
@@ -22,6 +24,7 @@ public:
         kDrive,
         kMix,
         kBypass,
+        kAmpVoice,
         kParameterCount
     };
 
@@ -47,6 +50,33 @@ public:
         addParam(mpc::floatParam("drive", "Drive", 0.0f, 36.0f, 0.0f, "dB", 1));
         addParam(mpc::floatParam("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         addParam(mpc::boolParam("bypass", "Bypass", false));
+        addParam(mpc::choiceParam("amp", "Amp", {
+            "Modern Tight", "Modern Lead", "Thrash Edge", "Doom / Sludge",
+            "British Crunch", "Vintage Combo", "Gritty Punk"
+        }, 0));
+
+        // Factory programs are complete parameter snapshots. Amp voicings
+        // remain independently selectable/editable after loading a program.
+        auto program = [this](const char* name, int voice, float driveDb,
+                              float inputDb, float outputDb, float mixPercent) {
+            std::vector<float> values;
+            values.reserve(kParameterCount);
+            for (int i = 0; i < kParameterCount; ++i)
+                values.push_back(param(i).def);
+            values[kInputTrim] = inputDb;
+            values[kOutputTrim] = outputDb;
+            values[kDrive] = driveDb;
+            values[kMix] = mixPercent;
+            values[kAmpVoice] = static_cast<float>(voice);
+            addProgram(name, std::move(values));
+        };
+        program("Modern Tight Rhythm", 0, 25.0f, 0.0f, -3.0f, 100.0f);
+        program("Modern Lead Sustain", 1, 29.0f, 0.0f, -4.0f, 100.0f);
+        program("Thrash Attack", 2, 24.0f, 0.0f, -3.0f, 100.0f);
+        program("Doom Wall", 3, 31.0f, 0.0f, -5.0f, 100.0f);
+        program("British Classic Crunch", 4, 17.0f, 0.0f, -2.0f, 100.0f);
+        program("Vintage Combo Breakup", 5, 10.0f, 0.0f, -1.0f, 100.0f);
+        program("Gritty Punk", 6, 22.0f, 0.0f, -2.0f, 100.0f);
     }
 
     void prepare(double sampleRate, int /*maxBlockSize*/) override
@@ -63,6 +93,7 @@ public:
         active_.snap(1.0f);
         ampL_.prepare(sampleRate);
         ampR_.prepare(sampleRate);
+        applyAmpVoice(getInt(kAmpVoice));
     }
 
     void reset() override
@@ -74,6 +105,7 @@ public:
         active_.snap(getBool(kBypass) ? 0.0f : 1.0f);
         ampL_.reset();
         ampR_.reset();
+        applyAmpVoice(getInt(kAmpVoice));
     }
 
     void process(mpc::ProcessContext& ctx) override
@@ -83,6 +115,10 @@ public:
             ctx.inputs[0] == nullptr || ctx.inputs[1] == nullptr ||
             ctx.outputs[0] == nullptr || ctx.outputs[1] == nullptr)
             return;
+
+        const int requestedVoice = getInt(kAmpVoice);
+        if (requestedVoice != activeAmpVoice_)
+            applyAmpVoice(requestedVoice);
 
         inputGain_.setTarget(dbToGain(get(kInputTrim)));
         outputGain_.setTarget(dbToGain(get(kOutputTrim)));
@@ -129,6 +165,22 @@ public:
     }
 
 private:
+    void applyAmpVoice(int voice) noexcept
+    {
+        using guitarsuite::dsp::AmpVoicing;
+        static constexpr AmpVoicing voices[] = {
+            AmpVoicing::ModernTight, AmpVoicing::ModernLead,
+            AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge,
+            AmpVoicing::BritishClassicCrunch,
+            AmpVoicing::VintageComboBreakup, AmpVoicing::GrittyPunk
+        };
+        const int safeVoice = std::clamp(voice, 0, 6);
+        const auto settings = guitarsuite::dsp::settingsFor(voices[safeVoice]);
+        ampL_.setSettings(settings);
+        ampR_.setSettings(settings);
+        activeAmpVoice_ = safeVoice;
+    }
+
     static float dbToGain(float decibels)
     {
         const float safeDb = std::isfinite(decibels)
@@ -142,6 +194,7 @@ private:
     mpc::dsp::Smoother drive_;
     mpc::dsp::Smoother mix_;
     mpc::dsp::Smoother active_;
+    int activeAmpVoice_ = -1;
     guitarsuite::dsp::AmpPreamp ampL_;
     guitarsuite::dsp::AmpPreamp ampR_;
 };
