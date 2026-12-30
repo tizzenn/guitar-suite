@@ -1,0 +1,92 @@
+#pragma once
+
+#include "Biquad.hpp"
+#include "OversampledSaturator2x.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+namespace guitarsuite::dsp {
+
+// First amp-preamp signal-chain prototype. It is intentionally a building
+// block, not a finished amplifier: no power-stage sag, speaker interaction,
+// cabinet convolution or circuit-specific gain stages yet.
+class AmpPreamp final {
+public:
+    struct Settings {
+        float inputHighPassHz = 70.0f;
+        float preampLowPassHz = 9000.0f;
+        float drive = 8.0f;
+        float bassDb = 0.0f;
+        float midDb = 0.0f;
+        float trebleDb = 0.0f;
+        float outputLowPassHz = 10000.0f;
+    };
+
+    static constexpr int latencySamples = OversampledSaturator2x::latencySamples;
+
+    void prepare(double sampleRate) noexcept {
+        sampleRate_ = std::isfinite(sampleRate)
+            ? std::clamp(sampleRate, 8000.0, 192000.0) : 48000.0;
+        reset();
+        setSettings(Settings{});
+    }
+
+    // Call at a safe block boundary, not from inside the per-sample loop.
+    // Filter coefficients are designed here; processSample() is allocation-free.
+    void setSettings(const Settings& settings) noexcept {
+        const float highPassHz = finiteClamp(settings.inputHighPassHz, 20.0f, 250.0f, 70.0f);
+        const float preLowPassHz = finiteClamp(settings.preampLowPassHz, 2000.0f, 18000.0f, 9000.0f);
+        const float postLowPassHz = finiteClamp(settings.outputLowPassHz, 2500.0f, 18000.0f, 10000.0f);
+        const float bassDb = finiteClamp(settings.bassDb, -12.0f, 12.0f, 0.0f);
+        const float midDb = finiteClamp(settings.midDb, -12.0f, 12.0f, 0.0f);
+        const float trebleDb = finiteClamp(settings.trebleDb, -12.0f, 12.0f, 0.0f);
+        drive_ = finiteClamp(settings.drive, 1.0f, 64.0f, 8.0f);
+
+        inputHighPass_.setCoefficients(Biquad::highPass(sampleRate_, highPassHz, 0.70710678f));
+        preampLowPass_.setCoefficients(Biquad::lowPass(sampleRate_, preLowPassHz, 0.70710678f));
+        outputLowPass_.setCoefficients(Biquad::lowPass(sampleRate_, postLowPassHz, 0.70710678f));
+        bass_.setCoefficients(Biquad::peak(sampleRate_, 120.0f, 0.7f, bassDb));
+        mid_.setCoefficients(Biquad::peak(sampleRate_, 750.0f, 0.8f, midDb));
+        treble_.setCoefficients(Biquad::peak(sampleRate_, 3200.0f, 0.7f, trebleDb));
+    }
+
+    void reset() noexcept {
+        inputHighPass_.reset();
+        preampLowPass_.reset();
+        outputLowPass_.reset();
+        bass_.reset();
+        mid_.reset();
+        treble_.reset();
+        saturator_.reset();
+    }
+
+    [[nodiscard]] float processSample(float input) noexcept {
+        const float preFiltered = preampLowPass_.processSample(
+            inputHighPass_.processSample(input));
+        float delayedDry = 0.0f;
+        const float saturated = saturator_.processSample(preFiltered, drive_, delayedDry);
+        float output = outputLowPass_.processSample(saturated);
+        output = bass_.processSample(output);
+        output = mid_.processSample(output);
+        return treble_.processSample(output);
+    }
+
+private:
+    static float finiteClamp(float value, float minimum, float maximum,
+                             float fallback) noexcept {
+        return std::isfinite(value) ? std::clamp(value, minimum, maximum) : fallback;
+    }
+
+    double sampleRate_ = 48000.0;
+    float drive_ = 8.0f;
+    Biquad inputHighPass_;
+    Biquad preampLowPass_;
+    Biquad outputLowPass_;
+    Biquad bass_;
+    Biquad mid_;
+    Biquad treble_;
+    OversampledSaturator2x saturator_;
+};
+
+} // namespace guitarsuite::dsp
