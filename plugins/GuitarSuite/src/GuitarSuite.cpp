@@ -7,6 +7,7 @@
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
 
+#include <algorithm>
 #include <cmath>
 
 class GuitarSuite final : public mpc::Plugin
@@ -31,7 +32,7 @@ public:
         info.isInstrument = false;
         info.numInputs = 2;
         info.numOutputs = 2;
-        info.tailSamples = 0;
+        info.tailSamples = 1; // No time-based processing/tail in this prototype.
         return info;
     }
 
@@ -48,9 +49,11 @@ public:
         inputGain_.setTime(20.0f, sampleRate);
         outputGain_.setTime(20.0f, sampleRate);
         mix_.setTime(20.0f, sampleRate);
+        active_.setTime(10.0f, sampleRate);
         inputGain_.snap(1.0f);
         outputGain_.snap(1.0f);
         mix_.snap(1.0f);
+        active_.snap(1.0f);
     }
 
     void reset() override
@@ -58,52 +61,65 @@ public:
         inputGain_.snap(dbToGain(get(kInputTrim)));
         outputGain_.snap(dbToGain(get(kOutputTrim)));
         mix_.snap(get(kMix) * 0.01f);
+        active_.snap(getBool(kBypass) ? 0.0f : 1.0f);
     }
 
     void process(mpc::ProcessContext& ctx) override
     {
+        // Effects on MPC are hosted as 2-in/2-out inserts. Still guard the
+        // host contract so malformed/empty calls never dereference null data.
+        if (ctx.numFrames <= 0 || ctx.numInputs < 2 || ctx.numOutputs < 2 ||
+            ctx.inputs == nullptr || ctx.outputs == nullptr ||
+            ctx.inputs[0] == nullptr || ctx.inputs[1] == nullptr ||
+            ctx.outputs[0] == nullptr || ctx.outputs[1] == nullptr)
+            return;
+
         inputGain_.setTarget(dbToGain(get(kInputTrim)));
         outputGain_.setTarget(dbToGain(get(kOutputTrim)));
-        mix_.setTarget(get(kMix) * 0.01f);
+        mix_.setTarget(std::clamp(get(kMix) * 0.01f, 0.0f, 1.0f));
+        active_.setTarget(getBool(kBypass) ? 0.0f : 1.0f);
 
         const float* inL = ctx.inputs[0];
-        const float* inR = ctx.numInputs > 1 ? ctx.inputs[1] : ctx.inputs[0];
+        const float* inR = ctx.inputs[1];
         float* outL = ctx.outputs[0];
-        float* outR = ctx.numOutputs > 1 ? ctx.outputs[1] : ctx.outputs[0];
-        const bool bypass = getBool(kBypass);
+        float* outR = ctx.outputs[1];
 
         for (int frame = 0; frame < ctx.numFrames; ++frame)
         {
+            // MPC processes effects in place. Read both channels before writing
+            // either output sample so no input data is overwritten prematurely.
             const float dryL = inL[frame];
             const float dryR = inR[frame];
-
-            if (bypass)
-            {
-                outL[frame] = dryL;
-                outR[frame] = dryR;
-                continue;
-            }
 
             const float input = inputGain_.process();
             const float output = outputGain_.process();
             const float wet = mix_.process();
-            const float processedL = dryL * input * output;
-            const float processedR = dryR * input * output;
+            const float active = active_.process();
 
-            outL[frame] = dryL + (processedL - dryL) * wet;
-            outR[frame] = dryR + (processedR - dryR) * wet;
+            // The current processor is intentionally transparent. This defines
+            // the future topology: input trim -> DSP -> dry/wet -> output trim.
+            const float preL = dryL * input;
+            const float preR = dryR * input;
+            const float processedL = (preL + (preL - preL) * wet) * output;
+            const float processedR = (preR + (preR - preR) * wet) * output;
+
+            // Smoothed bypass avoids an abrupt discontinuity when toggled.
+            outL[frame] = dryL + (processedL - dryL) * active;
+            outR[frame] = dryR + (processedR - dryR) * active;
         }
     }
 
 private:
     static float dbToGain(float decibels)
     {
-        return std::pow(10.0f, decibels * 0.05f);
+        const float safeDb = std::isfinite(decibels) ? std::clamp(decibels, -60.0f, 24.0f) : 0.0f;
+        return std::pow(10.0f, safeDb * 0.05f);
     }
 
     mpc::dsp::Smoother inputGain_;
     mpc::dsp::Smoother outputGain_;
     mpc::dsp::Smoother mix_;
+    mpc::dsp::Smoother active_;
 };
 
 MPC_PLUGIN_ENTRY(GuitarSuite)
