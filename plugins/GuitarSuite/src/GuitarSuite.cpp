@@ -6,6 +6,7 @@
 
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
+#include "guitarsuite/dsp/SoftSaturator.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -17,6 +18,7 @@ public:
     {
         kInputTrim,
         kOutputTrim,
+        kDrive,
         kMix,
         kBypass,
         kParameterCount
@@ -40,6 +42,7 @@ public:
     {
         addParam(mpc::floatParam("input", "Input", -24.0f, 24.0f, 0.0f, "dB", 1));
         addParam(mpc::floatParam("output", "Output", -24.0f, 12.0f, 0.0f, "dB", 1));
+        addParam(mpc::floatParam("drive", "Drive", 0.0f, 36.0f, 0.0f, "dB", 1));
         addParam(mpc::floatParam("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         addParam(mpc::boolParam("bypass", "Bypass", false));
     }
@@ -48,10 +51,12 @@ public:
     {
         inputGain_.setTime(20.0f, sampleRate);
         outputGain_.setTime(20.0f, sampleRate);
+        drive_.setTime(20.0f, sampleRate);
         mix_.setTime(20.0f, sampleRate);
         active_.setTime(10.0f, sampleRate);
         inputGain_.snap(1.0f);
         outputGain_.snap(1.0f);
+        drive_.snap(1.0f);
         mix_.snap(1.0f);
         active_.snap(1.0f);
     }
@@ -60,6 +65,7 @@ public:
     {
         inputGain_.snap(dbToGain(get(kInputTrim)));
         outputGain_.snap(dbToGain(get(kOutputTrim)));
+        drive_.snap(dbToGain(get(kDrive)));
         mix_.snap(get(kMix) * 0.01f);
         active_.snap(getBool(kBypass) ? 0.0f : 1.0f);
     }
@@ -76,6 +82,7 @@ public:
 
         inputGain_.setTarget(dbToGain(get(kInputTrim)));
         outputGain_.setTarget(dbToGain(get(kOutputTrim)));
+        drive_.setTarget(dbToGain(get(kDrive)));
         mix_.setTarget(std::clamp(get(kMix) * 0.01f, 0.0f, 1.0f));
         active_.setTarget(getBool(kBypass) ? 0.0f : 1.0f);
 
@@ -93,6 +100,7 @@ public:
 
             const float input = inputGain_.process();
             const float output = outputGain_.process();
+            const float drive = drive_.process();
             const float wet = mix_.process();
             const float active = active_.process();
 
@@ -100,8 +108,8 @@ public:
             // trim feeds the wet branch, Mix blends it with the untrimmed dry
             // branch, and Output trim controls the combined signal. Future DSP
             // modules will sit after input trim and before this blend.
-            const float wetL = dryL * input;
-            const float wetR = dryR * input;
+            const float wetL = guitarsuite::dsp::SoftSaturator::processSample(dryL * input, drive);
+            const float wetR = guitarsuite::dsp::SoftSaturator::processSample(dryR * input, drive);
             const float blendedL = (dryL + (wetL - dryL) * wet) * output;
             const float blendedR = (dryR + (wetR - dryR) * wet) * output;
 
@@ -120,6 +128,7 @@ private:
 
     mpc::dsp::Smoother inputGain_;
     mpc::dsp::Smoother outputGain_;
+    mpc::dsp::Smoother drive_;
     mpc::dsp::Smoother mix_;
     mpc::dsp::Smoother active_;
 };
