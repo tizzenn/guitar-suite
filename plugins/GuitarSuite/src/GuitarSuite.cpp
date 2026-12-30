@@ -122,7 +122,7 @@ public:
             const float blendedR = (delayedDryR + (wetR - delayedDryR) * wet) * output;
 
             // Both paths share the declared 15-sample latency, keeping Mix
-            // and the smoothed bypass phase-aligned.
+            // and the smoothed bypass time-aligned.
             outL[frame] = delayedDryL + (blendedL - delayedDryL) * active;
             outR[frame] = delayedDryR + (blendedR - delayedDryR) * active;
         }
