@@ -19,7 +19,7 @@ These are original voicing targets, not copies or claims of affiliation with com
 | METAL-3 | Thrash Edge | Aggressive upper mids, dry punch, quick gate response and less low-end bloom. Classic thrash, speed metal, crossover and punk-metal. |
 | METAL-4 | Doom / Sludge | Thick low mids, slower-feeling compression, dense harmonics and optional fuzzy edge. Doom, sludge, stoner and massive single-note riffs; must not become an indistinct low-frequency wash. |
 
-Initial DSP parameter sets now exist for all four metal archetypes. Regression tests confirm that the four configurations produce measurably different responses through the current filtered-preamp prototype. At this stage the differences are primarily gain and filter voicing: they do not yet have independent circuit stages, power-stage dynamics or cabinet behaviour, so they must not be presented as four completed amp models. Each finished voice must ultimately have its own gain structure, frequency shaping, dynamic response and power-stage behaviour.
+Initial DSP parameter sets now exist for all four metal archetypes. Regression tests confirm that the four configurations produce measurably different responses through the filtered-preamp prototype. They now also specify different settings for a lightweight envelope-based supply-sag stage following the preamp saturation. This is only a dynamic gain-reduction approximation, not a physical tube power-stage model; the voices still share the same nonlinear topology and have no independent phase-inverter, output-transformer or speaker-load models. They must not be presented as four completed amp models. Each finished voice must ultimately have its own gain structure, frequency shaping, dynamic response and power-stage behaviour.
 
 ### Metal controls
 
@@ -51,7 +51,7 @@ These names describe tonal families, not exact emulations of named products. Avo
 
 ## Gain and drive strategy
 
-The four metal voices are amplifier channels, not four arbitrary distortion pedals. The signal path should support optional preamp pedals/boost before the amp, amp preamp distortion, power-stage saturation and cabinet/IR coloration as separate concepts.
+The four metal voices are amplifier channels, not four arbitrary distortion pedals. The signal path should support optional preamp pedals/boost before the amp, amp preamp distortion, power-stage dynamics and cabinet/IR coloration as separate concepts. The current sag block is only a first dynamics approximation; it is not power-stage saturation.
 
 - A clean boost / tight overdrive can reduce bass before the amp and push the front end.
 - Distortion character must be shaped by nonlinear stages and their filtering/dynamics, not by EQ alone.
