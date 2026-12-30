@@ -179,7 +179,7 @@ public:
         return output;
     }
 
-    [[nodiscard]] float inputPeak() const noexcept { return inputMeter_.peakLinear(); }
+    // Audio-thread snapshots only; cross-thread UI publication belongs in the host wrapper.\n    [[nodiscard]] float inputPeak() const noexcept { return inputMeter_.peakLinear(); }
     [[nodiscard]] float inputRms() const noexcept { return inputMeter_.rmsLinear(); }
     [[nodiscard]] float outputPeak() const noexcept { return outputMeter_.peakLinear(); }
     [[nodiscard]] float outputRms() const noexcept { return outputMeter_.rmsLinear(); }
