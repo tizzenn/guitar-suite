@@ -4,10 +4,27 @@
     {
       "name": "INPUT",
       "controls": [
-        { "param": "Input", "widget": "knob" },
-        { "param": "Output", "widget": "knob" },
-        { "param": "Mix", "widget": "fader" },
-        { "param": "Bypass", "widget": "switch" }
+        {
+          "param": "Amp",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Input",
+          "widget": "knob"
+        },
+        {
+          "param": "Output",
+          "widget": "knob"
+        },
+        {
+          "param": "Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Bypass",
+          "widget": "switch"
+        }
       ]
     }
   ]
