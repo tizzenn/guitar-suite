@@ -20,7 +20,8 @@ enum class AmpVoicing {
     BritishChime,
     BritishHotRoddedLead,
     AmericanModernHighGain,
-    BoutiqueSmoothOverdrive
+    BoutiqueSmoothOverdrive,
+    Grunge
 };
 
 [[nodiscard]] inline AmpPreamp::Settings settingsFor(AmpVoicing voicing) noexcept {
@@ -169,6 +170,20 @@ enum class AmpVoicing {
         settings.powerSagAmount = 0.18f;
         settings.powerSagAttackMs = 9.0f;
         settings.powerSagReleaseMs = 105.0f;
+        break;
+    case AmpVoicing::Grunge:
+        // Raw, mid-forward alternative/grunge voice: looser and rougher than
+        // the tight metal channels, with enough low end for drop-D riffs.
+        settings.inputHighPassHz = 78.0f;
+        settings.preampLowPassHz = 7600.0f;
+        settings.drive = 20.0f;
+        settings.bassDb = 1.5f;
+        settings.midDb = 3.8f;
+        settings.trebleDb = 1.8f;
+        settings.outputLowPassHz = 9000.0f;
+        settings.powerSagAmount = 0.14f;
+        settings.powerSagAttackMs = 8.0f;
+        settings.powerSagReleaseMs = 95.0f;
         break;
     case AmpVoicing::BoutiqueSmoothOverdrive:
         settings.inputHighPassHz = 68.0f;
