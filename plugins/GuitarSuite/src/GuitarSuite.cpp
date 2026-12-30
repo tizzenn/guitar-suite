@@ -57,7 +57,7 @@ public:
             "British Crunch", "Vintage Combo", "Gritty Punk",
             "American Clean", "Blackface Clean", "British Chime",
             "British Hot-Rod Lead", "American Modern High Gain",
-            "Boutique Smooth OD"
+            "Boutique Smooth OD", "Grunge"
         }, 0));
 
         // Factory programs are complete parameter snapshots. Amp voicings
@@ -88,6 +88,7 @@ public:
         program("British Hot-Rod Lead", 10, 0.0f, -3.0f, 100.0f);
         program("American Modern Gain", 11, 0.0f, -3.0f, 100.0f);
         program("Boutique Smooth Drive", 12, 0.0f, -1.5f, 100.0f);
+        program("Grunge Wall", 13, 0.0f, -2.0f, 100.0f);
     }
 
     void prepare(double sampleRate, int /*maxBlockSize*/) override
@@ -193,9 +194,9 @@ private:
             AmpVoicing::AmericanClean, AmpVoicing::BlackfaceClean,
             AmpVoicing::BritishChime, AmpVoicing::BritishHotRoddedLead,
             AmpVoicing::AmericanModernHighGain,
-            AmpVoicing::BoutiqueSmoothOverdrive
+            AmpVoicing::BoutiqueSmoothOverdrive, AmpVoicing::Grunge
         };
-        const int safeVoice = std::clamp(voice, 0, 12);
+        const int safeVoice = std::clamp(voice, 0, 13);
         const auto settings = guitarsuite::dsp::settingsFor(voices[safeVoice]);
         activeAmpDrive_ = settings.drive;
         ampL_.setSettings(settings);
