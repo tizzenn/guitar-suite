@@ -27,6 +27,7 @@ public:
         kMix,
         kBypass,
         kAmpVoice,
+        kGate,
         kParameterCount
     };
 
@@ -52,6 +53,7 @@ public:
         addParam(mpc::floatParam("drive", "Drive", 0.0f, 200.0f, 100.0f, "%", 0));
         addParam(mpc::floatParam("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         addParam(mpc::boolParam("bypass", "Bypass", false));
+        addParam(mpc::floatParam("gate", "Gate", 0.0f, 100.0f, 0.0f, "%", 0));
         addParam(mpc::choiceParam("amp", "Amp", {
             "Modern Tight", "Modern Lead", "Thrash Edge", "Doom / Sludge",
             "British Crunch", "Vintage Combo", "Gritty Punk",
@@ -63,7 +65,8 @@ public:
         // Factory programs are complete parameter snapshots. Amp voicings
         // remain independently selectable/editable after loading a program.
         auto program = [this](const char* name, int voice,
-                              float inputDb, float outputDb, float mixPercent) {
+                              float inputDb, float outputDb,
+                              float mixPercent, float gatePercent) {
             std::vector<float> values;
             values.reserve(kParameterCount);
             for (int i = 0; i < kParameterCount; ++i)
@@ -73,22 +76,23 @@ public:
             values[kDrive] = 100.0f;
             values[kMix] = mixPercent;
             values[kAmpVoice] = static_cast<float>(voice);
+            values[kGate] = gatePercent;
             addProgram(name, std::move(values));
         };
-        program("Modern Tight Rhythm", 0, 0.0f, -3.0f, 100.0f);
-        program("Modern Lead Sustain", 1, 0.0f, -4.0f, 100.0f);
-        program("Thrash Attack", 2, 0.0f, -3.0f, 100.0f);
-        program("Doom Wall", 3, 0.0f, -5.0f, 100.0f);
-        program("British Classic Crunch", 4, 0.0f, -2.0f, 100.0f);
-        program("Vintage Combo Breakup", 5, 0.0f, -1.0f, 100.0f);
-        program("Gritty Punk", 6, 0.0f, -2.0f, 100.0f);
-        program("American Clean", 7, 0.0f, -1.0f, 100.0f);
-        program("Blackface Sparkle", 8, 0.0f, -1.0f, 100.0f);
-        program("British Chime", 9, 0.0f, -1.5f, 100.0f);
-        program("British Hot-Rod Lead", 10, 0.0f, -3.0f, 100.0f);
-        program("American Modern Gain", 11, 0.0f, -3.0f, 100.0f);
-        program("Boutique Smooth Drive", 12, 0.0f, -1.5f, 100.0f);
-        program("Grunge Wall", 13, 0.0f, -2.0f, 100.0f);
+        program("Modern Tight Rhythm", 0, 0.0f, -3.0f, 100.0f, 18.0f);
+        program("Modern Lead Sustain", 1, 0.0f, -4.0f, 100.0f, 12.0f);
+        program("Thrash Attack", 2, 0.0f, -3.0f, 100.0f, 25.0f);
+        program("Doom Wall", 3, 0.0f, -5.0f, 100.0f, 8.0f);
+        program("British Classic Crunch", 4, 0.0f, -2.0f, 100.0f, 8.0f);
+        program("Vintage Combo Breakup", 5, 0.0f, -1.0f, 100.0f, 0.0f);
+        program("Gritty Punk", 6, 0.0f, -2.0f, 100.0f, 18.0f);
+        program("American Clean", 7, 0.0f, -1.0f, 100.0f, 0.0f);
+        program("Blackface Sparkle", 8, 0.0f, -1.0f, 100.0f, 0.0f);
+        program("British Chime", 9, 0.0f, -1.5f, 100.0f, 0.0f);
+        program("British Hot-Rod Lead", 10, 0.0f, -3.0f, 100.0f, 12.0f);
+        program("American Modern Gain", 11, 0.0f, -3.0f, 100.0f, 20.0f);
+        program("Boutique Smooth Drive", 12, 0.0f, -1.5f, 100.0f, 0.0f);
+        program("Grunge Wall", 13, 0.0f, -2.0f, 100.0f, 8.0f);
     }
 
     void prepare(double sampleRate, int /*maxBlockSize*/) override
@@ -141,6 +145,11 @@ public:
         mix_.setTarget(std::clamp(get(kMix) * 0.01f, 0.0f, 1.0f));
         active_.setTarget(getBool(kBypass) ? 0.0f : 1.0f);
         ampDrive_.setTarget(activeAmpDrive_);
+        const float gateAmount = std::clamp(get(kGate), 0.0f, 100.0f);
+        const float gateThresholdDb = gateAmount <= 0.0f
+            ? -100.0f : -80.0f + gateAmount * 0.35f;
+        ampL_.setGateThresholdDb(gateThresholdDb);
+        ampR_.setGateThresholdDb(gateThresholdDb);
 
         const float* inL = ctx.inputs[0];
         const float* inR = ctx.inputs[1];
