@@ -62,10 +62,19 @@ public:
     }
 
     [[nodiscard]] float processSample(float input) noexcept {
-        const float preFiltered = preampLowPass_.processSample(
-            inputHighPass_.processSample(input));
         float delayedDry = 0.0f;
-        const float saturated = saturator_.processSample(preFiltered, drive_, delayedDry);
+        return processSample(input, drive_, delayedDry);
+    }
+
+    // The host may smooth Drive per sample. Keep filter coefficients static
+    // during the audio callback while allowing the nonlinear stage's drive
+    // amount to follow that smoothed control.
+    [[nodiscard]] float processSample(float input, float drive,
+                                      float& delayedDry) noexcept {
+        const float safeInput = std::isfinite(input) ? input : 0.0f;
+        const float preFiltered = preampLowPass_.processSample(
+            inputHighPass_.processSample(safeInput));
+        const float saturated = saturator_.processSample(preFiltered, drive, delayedDry);
         float output = outputLowPass_.processSample(saturated);
         output = bass_.processSample(output);
         output = mid_.processSample(output);
