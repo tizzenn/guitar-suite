@@ -27,6 +27,10 @@ public:
         float midDb = 0.0f;
         float trebleDb = 0.0f;
         float outputLowPassHz = 10000.0f;
+        float cabinetHighPassHz = 70.0f;
+        float cabinetLowPassHz = 7000.0f;
+        float cabinetPresenceDb = 1.0f;
+        float cabinetBodyDb = 0.0f;
         float powerSagAmount = 0.22f;
         float powerSagAttackMs = 12.0f;
         float powerSagReleaseMs = 120.0f;
@@ -51,6 +55,14 @@ public:
         const float bassDb = finiteClamp(settings.bassDb, -12.0f, 12.0f, 0.0f);
         const float midDb = finiteClamp(settings.midDb, -12.0f, 12.0f, 0.0f);
         const float trebleDb = finiteClamp(settings.trebleDb, -12.0f, 12.0f, 0.0f);
+        const float cabinetHighPassHz = finiteClamp(
+            settings.cabinetHighPassHz, 25.0f, 250.0f, 70.0f);
+        const float cabinetLowPassHz = finiteClamp(
+            settings.cabinetLowPassHz, 2000.0f, 12000.0f, 7000.0f);
+        const float cabinetPresenceDb = finiteClamp(
+            settings.cabinetPresenceDb, -6.0f, 6.0f, 1.0f);
+        const float cabinetBodyDb = finiteClamp(
+            settings.cabinetBodyDb, -6.0f, 6.0f, 0.0f);
         drive_ = finiteClamp(settings.drive, 1.0f, 64.0f, 8.0f);
 
         const int coefficientSmoothingSamples = std::clamp(
@@ -77,6 +89,18 @@ public:
         treble_.setCoefficientsSmoothed(
             Biquad::peak(sampleRate_, 3200.0f, 0.7f, trebleDb),
             coefficientSmoothingSamples);
+        cabinetHighPass_.setCoefficientsSmoothed(
+            Biquad::highPass(sampleRate_, cabinetHighPassHz, 0.70710678f),
+            coefficientSmoothingSamples);
+        cabinetLowPass_.setCoefficientsSmoothed(
+            Biquad::lowPass(sampleRate_, cabinetLowPassHz, 0.70710678f),
+            coefficientSmoothingSamples);
+        cabinetPresence_.setCoefficientsSmoothed(
+            Biquad::peak(sampleRate_, 3200.0f, 0.8f, cabinetPresenceDb),
+            coefficientSmoothingSamples);
+        cabinetBody_.setCoefficientsSmoothed(
+            Biquad::peak(sampleRate_, 160.0f, 0.8f, cabinetBodyDb),
+            coefficientSmoothingSamples);
         PowerStageSag::Settings powerSettings;
         powerSettings.amount = finiteClamp(settings.powerSagAmount, 0.0f, 0.85f, 0.22f);
         powerSettings.attackMs = finiteClamp(settings.powerSagAttackMs, 1.0f, 100.0f, 12.0f);
@@ -91,6 +115,10 @@ public:
         bass_.reset();
         mid_.reset();
         treble_.reset();
+        cabinetHighPass_.reset();
+        cabinetLowPass_.reset();
+        cabinetPresence_.reset();
+        cabinetBody_.reset();
         saturator_.reset();
         powerStage_.reset();
         cabinet_.reset();
@@ -123,6 +151,10 @@ public:
         output = bass_.processSample(output);
         output = mid_.processSample(output);
         output = treble_.processSample(output);
+        output = cabinetHighPass_.processSample(output);
+        output = cabinetLowPass_.processSample(output);
+        output = cabinetBody_.processSample(output);
+        output = cabinetPresence_.processSample(output);
         return cabinet_.processSample(output);
     }
 
@@ -140,6 +172,10 @@ private:
     Biquad bass_;
     Biquad mid_;
     Biquad treble_;
+    Biquad cabinetHighPass_;
+    Biquad cabinetLowPass_;
+    Biquad cabinetPresence_;
+    Biquad cabinetBody_;
     OversampledSaturator2x saturator_;
     PowerStageSag powerStage_;
     CabinetFir cabinet_;
