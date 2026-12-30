@@ -45,7 +45,8 @@
 - [ ] Level-match the factory programs using DI reamping and controlled listening.
 
 ## Milestone 5 — effects and workflow
-- [ ] Add modulation, filters, delay, reverb, compression, and creative effects.\n- [x] Add an adjustable hysteretic input noise gate to the electric amp prototype.
+- [ ] Add modulation, filters, delay, reverb, compression, and creative effects.
+- [x] Add an adjustable hysteretic input noise gate to the electric amp prototype.
 - [ ] Implement Quick, Advanced, and Studio workflows.
 - [ ] Implement Q-Link macro mapping and preset management.
 - [ ] Prototype Style Morph and validate transition costs.
