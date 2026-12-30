@@ -8,7 +8,7 @@
 - License: **MIT** (SDK repository license; bundled fonts in `tools/fonts/` have separate OFL terms).
 - Project license remains **GPL-3.0-only**. Do not copy SDK files into this repository unless their individual license and attribution requirements are preserved.
 
-This is a reviewed upstream revision for reproducibility, not yet a locally built or hardware-validated dependency. Before release, re-check upstream for fixes and deliberately update the pinned revision.
+This is a reviewed upstream revision for reproducibility. The CI workflow has built the reference example and Guitar Suite against this exact commit; physical-host validation remains outstanding. Before release, re-check upstream for fixes and deliberately update the pinned revision.
 
 ## Supported hardware and plugin format
 
@@ -66,8 +66,11 @@ The reference build must finish with its validator reporting OK before Guitar Su
 - SDK 1.2 release and reviewed commit: **identified and pinned in this document**.
 - MPC Desktop support: **documented upstream for MPC 3.11**.
 - SDK reference example built by the repository's MPC SDK CI workflow: **passed**.
-- Guitar Suite SDK build and official validator in CI: **passed on commit `2f5e60ea`**.
+- Guitar Suite SDK build: **passed for ARM32 and ARM64** against SDK 1.2.
+- Official validator: **0 errors, 0 warnings**; confirms all seven parameter handles are in range and the Gate Shift Q-Link maps to parameter 6.
+- Latest validated source commit: `fa2ed94c`.
+- [Latest gate-enabled MPC package artifact](https://github.com/tizzenn/guitar-suite/actions/runs/52836009104/artifacts/18275829535) (GitHub Actions retention: 14 days).
 - MPC Desktop load: **not yet tested**.
 - Physical MPC Live II load/audio/performance: **not yet tested**.
 
-The next engineering action is to obtain SDK 1.2 at the pinned commit, build the upstream StereoDelay reference example, then build and validate this project's minimal effect wrapper.
+The next validation action is to install the ARM64 package on MPC Live II (or first load it in a supported MPC Desktop installation), then verify audio routing, Gate/Amp parameter behaviour, preset recall, bypass, CPU headroom, latency and long-duration stability.
