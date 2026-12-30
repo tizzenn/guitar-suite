@@ -23,7 +23,6 @@ public:
 
 private:
     LinearSmoother gainSmoother_;
-    double smoothingTimeSeconds_{0.02};
 };
 
 } // namespace guitarsuite::dsp
