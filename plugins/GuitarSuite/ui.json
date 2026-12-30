@@ -1,0 +1,14 @@
+{
+  "kit": "red",
+  "pages": [
+    {
+      "name": "INPUT",
+      "controls": [
+        { "param": "Input", "widget": "knob" },
+        { "param": "Output", "widget": "knob" },
+        { "param": "Mix", "widget": "fader" },
+        { "param": "Bypass", "widget": "switch" }
+      ]
+    }
+  ]
+}
