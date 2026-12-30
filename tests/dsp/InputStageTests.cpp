@@ -796,6 +796,8 @@ int main() {
         !(meteredAmp.inputRms() > 0.25f && meteredAmp.inputRms() < 0.34f) ||
         !(meteredAmp.outputPeak() > 0.0f) ||
         !(meteredAmp.outputRms() > 0.0f) ||
+        !(meteredAmp.outputPeakDb() > 0.0f) ||
+        !std::isfinite(meteredAmp.outputRmsDb()) ||
         !std::isfinite(meteredAmp.outputRms()))
         return fail("Amp preamp integrated input/output metering test failed");
     meteredAmp.reset();
