@@ -2,6 +2,7 @@
 
 #include "Biquad.hpp"
 #include "OversampledSaturator2x.hpp"
+#include "PowerStageSag.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -21,6 +22,9 @@ public:
         float midDb = 0.0f;
         float trebleDb = 0.0f;
         float outputLowPassHz = 10000.0f;
+        float powerSagAmount = 0.22f;
+        float powerSagAttackMs = 12.0f;
+        float powerSagReleaseMs = 120.0f;
     };
 
     static constexpr int latencySamples = OversampledSaturator2x::latencySamples;
@@ -29,6 +33,7 @@ public:
         sampleRate_ = std::isfinite(sampleRate)
             ? std::clamp(sampleRate, 8000.0, 192000.0) : 48000.0;
         reset();
+        powerStage_.prepare(sampleRate_);
         setSettings(Settings{});
     }
 
@@ -49,6 +54,11 @@ public:
         bass_.setCoefficients(Biquad::peak(sampleRate_, 120.0f, 0.7f, bassDb));
         mid_.setCoefficients(Biquad::peak(sampleRate_, 750.0f, 0.8f, midDb));
         treble_.setCoefficients(Biquad::peak(sampleRate_, 3200.0f, 0.7f, trebleDb));
+        PowerStageSag::Settings powerSettings;
+        powerSettings.amount = finiteClamp(settings.powerSagAmount, 0.0f, 0.85f, 0.22f);
+        powerSettings.attackMs = finiteClamp(settings.powerSagAttackMs, 1.0f, 100.0f, 12.0f);
+        powerSettings.releaseMs = finiteClamp(settings.powerSagReleaseMs, 10.0f, 1000.0f, 120.0f);
+        powerStage_.setSettings(powerSettings);
     }
 
     void reset() noexcept {
@@ -59,6 +69,7 @@ public:
         mid_.reset();
         treble_.reset();
         saturator_.reset();
+        powerStage_.reset();
     }
 
     [[nodiscard]] float processSample(float input) noexcept {
@@ -75,7 +86,8 @@ public:
         const float preFiltered = preampLowPass_.processSample(
             inputHighPass_.processSample(safeInput));
         const float saturated = saturator_.processSample(preFiltered, drive, delayedDry);
-        float output = outputLowPass_.processSample(saturated);
+        const float powerOutput = powerStage_.processSample(saturated);
+        float output = outputLowPass_.processSample(powerOutput);
         output = bass_.processSample(output);
         output = mid_.processSample(output);
         return treble_.processSample(output);
@@ -96,6 +108,7 @@ private:
     Biquad mid_;
     Biquad treble_;
     OversampledSaturator2x saturator_;
+    PowerStageSag powerStage_;
 };
 
 } // namespace guitarsuite::dsp
