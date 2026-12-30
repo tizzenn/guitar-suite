@@ -53,7 +53,6 @@ public:
         addParam(mpc::floatParam("drive", "Drive", 0.0f, 200.0f, 100.0f, "%", 0));
         addParam(mpc::floatParam("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         addParam(mpc::boolParam("bypass", "Bypass", false));
-        addParam(mpc::floatParam("gate", "Gate", 0.0f, 100.0f, 0.0f, "%", 0));
         addParam(mpc::choiceParam("amp", "Amp", {
             "Modern Tight", "Modern Lead", "Thrash Edge", "Doom / Sludge",
             "British Crunch", "Vintage Combo", "Gritty Punk",
@@ -61,6 +60,7 @@ public:
             "British Hot-Rod Lead", "American Modern High Gain",
             "Boutique Smooth OD", "Grunge"
         }, 0));
+        addParam(mpc::floatParam("gate", "Gate", 0.0f, 100.0f, 0.0f, "%", 0));
 
         // Factory programs are complete parameter snapshots. Amp voicings
         // remain independently selectable/editable after loading a program.
