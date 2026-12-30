@@ -50,12 +50,26 @@ public:
         const float trebleDb = finiteClamp(settings.trebleDb, -12.0f, 12.0f, 0.0f);
         drive_ = finiteClamp(settings.drive, 1.0f, 64.0f, 8.0f);
 
-        inputHighPass_.setCoefficients(Biquad::highPass(sampleRate_, highPassHz, 0.70710678f));
-        preampLowPass_.setCoefficients(Biquad::lowPass(sampleRate_, preLowPassHz, 0.70710678f));
-        outputLowPass_.setCoefficients(Biquad::lowPass(sampleRate_, postLowPassHz, 0.70710678f));
-        bass_.setCoefficients(Biquad::peak(sampleRate_, 120.0f, 0.7f, bassDb));
-        mid_.setCoefficients(Biquad::peak(sampleRate_, 750.0f, 0.8f, midDb));
-        treble_.setCoefficients(Biquad::peak(sampleRate_, 3200.0f, 0.7f, trebleDb));
+        const int coefficientSmoothingSamples = std::clamp(
+            static_cast<int>(std::lround(sampleRate_ * 0.015)), 1, 4096);
+        inputHighPass_.setCoefficientsSmoothed(
+            Biquad::highPass(sampleRate_, highPassHz, 0.70710678f),
+            coefficientSmoothingSamples);
+        preampLowPass_.setCoefficientsSmoothed(
+            Biquad::lowPass(sampleRate_, preLowPassHz, 0.70710678f),
+            coefficientSmoothingSamples);
+        outputLowPass_.setCoefficientsSmoothed(
+            Biquad::lowPass(sampleRate_, postLowPassHz, 0.70710678f),
+            coefficientSmoothingSamples);
+        bass_.setCoefficientsSmoothed(
+            Biquad::peak(sampleRate_, 120.0f, 0.7f, bassDb),
+            coefficientSmoothingSamples);
+        mid_.setCoefficientsSmoothed(
+            Biquad::peak(sampleRate_, 750.0f, 0.8f, midDb),
+            coefficientSmoothingSamples);
+        treble_.setCoefficientsSmoothed(
+            Biquad::peak(sampleRate_, 3200.0f, 0.7f, trebleDb),
+            coefficientSmoothingSamples);
         PowerStageSag::Settings powerSettings;
         powerSettings.amount = finiteClamp(settings.powerSagAmount, 0.0f, 0.85f, 0.22f);
         powerSettings.attackMs = finiteClamp(settings.powerSagAttackMs, 1.0f, 100.0f, 12.0f);
