@@ -306,6 +306,40 @@ int main() {
     if (!(preampDifference > 1.0))
         return fail("Amp preamp voicing-control response test failed");
 
+    // Dedicated speaker-response filtering must alter the amp output
+    // independently of the preamp EQ and short cabinet IR convolution.
+    guitarsuite::dsp::AmpPreamp cabinetReference;
+    guitarsuite::dsp::AmpPreamp cabinetShaped;
+    cabinetReference.prepare(48000.0);
+    cabinetShaped.prepare(48000.0);
+    guitarsuite::dsp::AmpPreamp::Settings cabinetReferenceSettings;
+    auto cabinetShapedSettings = cabinetReferenceSettings;
+    cabinetShapedSettings.cabinetHighPassHz = 125.0f;
+    cabinetShapedSettings.cabinetLowPassHz = 5100.0f;
+    cabinetShapedSettings.cabinetPresenceDb = 3.0f;
+    cabinetShapedSettings.cabinetBodyDb = -2.0f;
+    cabinetReference.setSettings(cabinetReferenceSettings);
+    cabinetShaped.setSettings(cabinetShapedSettings);
+    double cabinetToneDifference = 0.0;
+    for (int n = 0; n < 12000; ++n) {
+        const float time = static_cast<float>(n) / 48000.0f;
+        const float inputSample = 0.25f * std::sin(
+            2.0f * 3.14159265358979323846f * 110.0f * time)
+            + 0.12f * std::sin(
+            2.0f * 3.14159265358979323846f * 1800.0f * time)
+            + 0.06f * std::sin(
+            2.0f * 3.14159265358979323846f * 6200.0f * time);
+        const float reference = cabinetReference.processSample(inputSample);
+        const float shaped = cabinetShaped.processSample(inputSample);
+        if (!std::isfinite(reference) || !std::isfinite(shaped))
+            return fail("Cabinet tone finite-output test failed");
+        if (n >= 1000)
+            cabinetToneDifference += std::abs(
+                static_cast<double>(reference - shaped));
+    }
+    if (!(cabinetToneDifference > 1.0))
+        return fail("Dedicated cabinet tone response test failed");
+
     shapedPreamp.reset();
     for (int n = 0; n < 64; ++n) {
         const float output = shapedPreamp.processSample(0.0f);
