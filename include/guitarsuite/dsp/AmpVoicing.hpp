@@ -28,6 +28,10 @@ enum class AmpVoicing {
     AmpPreamp::Settings settings;
     switch (voicing) {
     case AmpVoicing::ModernTight:
+        settings.cabinetHighPassHz = 80.0f;
+        settings.cabinetLowPassHz = 6800.0f;
+        settings.cabinetPresenceDb = 1.2f;
+        settings.cabinetBodyDb = -1.0f;
         settings.secondStageDrive = 2.0f;
         settings.secondStageMode = SaturationMode::Harder;
         settings.inputHighPassHz = 110.0f;
@@ -42,6 +46,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 75.0f;
         break;
     case AmpVoicing::ModernLead:
+        settings.cabinetHighPassHz = 75.0f;
+        settings.cabinetLowPassHz = 6400.0f;
+        settings.cabinetPresenceDb = 1.0f;
+        settings.cabinetBodyDb = 0.0f;
         settings.secondStageDrive = 2.4f;
         settings.secondStageMode = SaturationMode::Asymmetric;
         settings.inputHighPassHz = 75.0f;
@@ -56,6 +64,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 180.0f;
         break;
     case AmpVoicing::ThrashEdge:
+        settings.cabinetHighPassHz = 90.0f;
+        settings.cabinetLowPassHz = 6500.0f;
+        settings.cabinetPresenceDb = 2.0f;
+        settings.cabinetBodyDb = -1.0f;
         settings.secondStageDrive = 2.2f;
         settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Asymmetric;
@@ -71,6 +83,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 80.0f;
         break;
     case AmpVoicing::DoomSludge:
+        settings.cabinetHighPassHz = 55.0f;
+        settings.cabinetLowPassHz = 5200.0f;
+        settings.cabinetPresenceDb = -0.5f;
+        settings.cabinetBodyDb = 2.0f;
         settings.secondStageDrive = 3.0f;
         settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Harder;
@@ -86,6 +102,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 260.0f;
         break;
     case AmpVoicing::BritishClassicCrunch:
+        settings.cabinetHighPassHz = 70.0f;
+        settings.cabinetLowPassHz = 6800.0f;
+        settings.cabinetPresenceDb = 1.2f;
+        settings.cabinetBodyDb = 0.5f;
         settings.secondStageDrive = 1.8f;
         settings.secondStageMode = SaturationMode::Asymmetric;
         settings.saturationMode = SaturationMode::Asymmetric;
@@ -101,6 +121,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 160.0f;
         break;
     case AmpVoicing::VintageComboBreakup:
+        settings.cabinetHighPassHz = 75.0f;
+        settings.cabinetLowPassHz = 7200.0f;
+        settings.cabinetPresenceDb = 0.5f;
+        settings.cabinetBodyDb = 1.0f;
         settings.secondStageDrive = 1.25f;
         settings.secondStageMode = SaturationMode::Symmetric;
         settings.inputHighPassHz = 55.0f;
@@ -115,6 +139,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 220.0f;
         break;
     case AmpVoicing::GrittyPunk:
+        settings.cabinetHighPassHz = 85.0f;
+        settings.cabinetLowPassHz = 6000.0f;
+        settings.cabinetPresenceDb = 1.0f;
+        settings.cabinetBodyDb = -0.5f;
         settings.secondStageDrive = 2.0f;
         settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Harder;
@@ -130,6 +158,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 65.0f;
         break;
     case AmpVoicing::AmericanClean:
+        settings.cabinetHighPassHz = 65.0f;
+        settings.cabinetLowPassHz = 8000.0f;
+        settings.cabinetPresenceDb = 0.8f;
+        settings.cabinetBodyDb = 0.5f;
         settings.inputHighPassHz = 55.0f;
         settings.preampLowPassHz = 14500.0f;
         settings.drive = 1.0f;
@@ -142,6 +174,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 240.0f;
         break;
     case AmpVoicing::BlackfaceClean:
+        settings.cabinetHighPassHz = 65.0f;
+        settings.cabinetLowPassHz = 8200.0f;
+        settings.cabinetPresenceDb = 1.5f;
+        settings.cabinetBodyDb = 0.5f;
         settings.inputHighPassHz = 62.0f;
         settings.preampLowPassHz = 15500.0f;
         settings.drive = 1.0f;
@@ -154,6 +190,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 210.0f;
         break;
     case AmpVoicing::BritishChime:
+        settings.cabinetHighPassHz = 75.0f;
+        settings.cabinetLowPassHz = 7800.0f;
+        settings.cabinetPresenceDb = 2.0f;
+        settings.cabinetBodyDb = 0.0f;
         settings.inputHighPassHz = 72.0f;
         settings.preampLowPassHz = 15000.0f;
         settings.drive = 2.5f;
@@ -166,6 +206,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 150.0f;
         break;
     case AmpVoicing::BritishHotRoddedLead:
+        settings.cabinetHighPassHz = 80.0f;
+        settings.cabinetLowPassHz = 6500.0f;
+        settings.cabinetPresenceDb = 1.0f;
+        settings.cabinetBodyDb = -0.5f;
         settings.secondStageDrive = 2.2f;
         settings.secondStageMode = SaturationMode::Asymmetric;
         settings.saturationMode = SaturationMode::Asymmetric;
@@ -181,6 +225,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 150.0f;
         break;
     case AmpVoicing::AmericanModernHighGain:
+        settings.cabinetHighPassHz = 90.0f;
+        settings.cabinetLowPassHz = 6200.0f;
+        settings.cabinetPresenceDb = 0.5f;
+        settings.cabinetBodyDb = -1.0f;
         settings.secondStageDrive = 3.0f;
         settings.secondStageMode = SaturationMode::Harder;
         settings.saturationMode = SaturationMode::Asymmetric;
@@ -196,6 +244,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 105.0f;
         break;
     case AmpVoicing::Grunge:
+        settings.cabinetHighPassHz = 75.0f;
+        settings.cabinetLowPassHz = 6200.0f;
+        settings.cabinetPresenceDb = 1.5f;
+        settings.cabinetBodyDb = 0.5f;
         settings.secondStageDrive = 2.0f;
         settings.secondStageMode = SaturationMode::Asymmetric;
         settings.saturationMode = SaturationMode::Asymmetric;
@@ -213,6 +265,10 @@ enum class AmpVoicing {
         settings.powerSagReleaseMs = 95.0f;
         break;
     case AmpVoicing::BoutiqueSmoothOverdrive:
+        settings.cabinetHighPassHz = 70.0f;
+        settings.cabinetLowPassHz = 7300.0f;
+        settings.cabinetPresenceDb = 0.7f;
+        settings.cabinetBodyDb = 0.8f;
         settings.secondStageDrive = 1.3f;
         settings.secondStageMode = SaturationMode::Symmetric;
         settings.inputHighPassHz = 68.0f;
