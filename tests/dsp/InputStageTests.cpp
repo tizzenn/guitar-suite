@@ -2,6 +2,7 @@
 #include "guitarsuite/dsp/SoftSaturator.hpp"
 #include "guitarsuite/dsp/OversampledSaturator2x.hpp"
 #include "guitarsuite/dsp/Biquad.hpp"
+#include "guitarsuite/dsp/AmpPreamp.hpp"
 
 #include <array>
 #include <cmath>
@@ -219,6 +220,44 @@ int main() {
     if (!near(invalidSafe.processSample(std::numeric_limits<float>::quiet_NaN()), 0.0f) ||
         !std::isfinite(invalidSafe.processSample(0.25f)))
         return fail("Biquad non-finite recovery test failed");
+
+
+    // The first amp-preamp chain must remain finite and respond to its voicing
+    // controls. This validates the DSP path, not a finished amp tone.
+    guitarsuite::dsp::AmpPreamp neutralPreamp;
+    guitarsuite::dsp::AmpPreamp shapedPreamp;
+    neutralPreamp.prepare(48000.0);
+    shapedPreamp.prepare(48000.0);
+    guitarsuite::dsp::AmpPreamp::Settings metalSettings;
+    metalSettings.inputHighPassHz = 110.0f;
+    metalSettings.preampLowPassHz = 7200.0f;
+    metalSettings.drive = 24.0f;
+    metalSettings.bassDb = -2.0f;
+    metalSettings.midDb = 3.0f;
+    metalSettings.trebleDb = 2.0f;
+    metalSettings.outputLowPassHz = 8500.0f;
+    shapedPreamp.setSettings(metalSettings);
+    double preampDifference = 0.0;
+    for (int n = 0; n < 12000; ++n) {
+        const float inputSample = 0.35f * std::sin(
+            2.0f * 3.14159265358979323846f * 110.0f *
+            static_cast<float>(n) / 48000.0f);
+        const float neutral = neutralPreamp.processSample(inputSample);
+        const float shaped = shapedPreamp.processSample(inputSample);
+        if (!std::isfinite(neutral) || !std::isfinite(shaped))
+            return fail("Amp preamp finite-output test failed");
+        if (n >= 1000)
+            preampDifference += std::abs(static_cast<double>(neutral - shaped));
+    }
+    if (!(preampDifference > 1.0))
+        return fail("Amp preamp voicing-control response test failed");
+
+    shapedPreamp.reset();
+    for (int n = 0; n < 64; ++n) {
+        const float output = shapedPreamp.processSample(0.0f);
+        if (!std::isfinite(output))
+            return fail("Amp preamp reset/silence stability test failed");
+    }
 
     return 0;
 }
