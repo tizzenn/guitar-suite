@@ -50,7 +50,7 @@ Still not implemented:
 - Circuit-specific preamp stages, phase inverter, valve power-stage and output-transformer models.
 - Speaker-load interaction and measured cabinet/microphone IR library.
 - Production-length partitioned convolution.
-- Noise gate and advanced routing.
+- Advanced routing.
 
 ## Build and install
 
