@@ -5,7 +5,7 @@
 - [x] Record MPC Plugin SDK as the primary plugin route.
 - [x] Define instrument profiles, workflow modes, and sound-quality principles.
 - [ ] Obtain and inspect the current official Akai MPC Plugin SDK package and license.
-- [ ] Confirm MPC Live II support, supported MPC OS version, ABI, architecture, compiler, packaging, and deployment procedure from official documentation.
+- [x] Confirm MPC Live II support, minimum MPC OS 3.10.1, 32-bit ARM target, VST2.4 ABI wrapper, packaging, and deployment procedure from official documentation.
 - [ ] Confirm whether the same project can be built for MPC Desktop as a development target.
 - [ ] Record SDK version and toolchain reproducibly.
 
