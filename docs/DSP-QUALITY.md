@@ -156,3 +156,9 @@ These are deliberately lightweight nonlinear topologies, not transistor/tube cir
 The oversampled nonlinear block now supports an optional second waveshaping stage after the first. Both stages run at the same 2x rate before the decimation filter, so the added stage does not add another 15-sample host latency. It is disabled by default in generic settings and selectively enabled in higher-gain, crunch, grunge, punk, and breakup voicings with separate stage-two Drive and curve settings.
 
 Regression coverage checks that enabling the second stage changes the response, that both paths remain finite, and that all exposed voices retain their expected first-stage topology assignments. This is a more useful foundation for cascaded preamp gain than simply increasing a single Drive value, but it remains a pair of generic waveshapers rather than a circuit-specific multi-stage amplifier model. The extra nonlinear evaluations have not yet been profiled on MPC Live II; CPU measurement and level-matched DI reamping are required before finalizing these settings.
+
+### Nonlinear topology transition handling
+
+Primary and secondary saturation curves now morph between the three supported curves over the same 15 ms transition window used by the amp filters. The optional second stage also ramps its wet contribution and Drive when being enabled, disabled or retargeted. The morph uses fixed three-element weight arrays and fixed filter state; it adds no host-rate latency and allocates no memory in the audio callback. Regression tests exercise interrupted topology changes and stage-two activation/deactivation.
+
+During a curve transition, more than one waveshaper may be evaluated for each oversampled point. This is a temporary CPU increase, and the worst-case transition cost has not yet been profiled on MPC Live II. The transition logic reduces abrupt changes; it does not prove that every rapid preset switch is perceptually click-free.
