@@ -5,6 +5,7 @@
 #include "guitarsuite/dsp/AmpPreamp.hpp"
 #include "guitarsuite/dsp/AmpVoicing.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
