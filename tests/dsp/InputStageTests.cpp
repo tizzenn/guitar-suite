@@ -330,5 +330,37 @@ int main() {
             return fail("Metal amp voicings are not sufficiently distinct");
     }
 
+    // Power-stage supply sag should respond to sustained level and recover
+    // after the signal stops. This is a dynamics prototype, not a tube model.
+    guitarsuite::dsp::PowerStageSag sagOff;
+    guitarsuite::dsp::PowerStageSag sagOn;
+    sagOff.prepare(48000.0);
+    sagOn.prepare(48000.0);
+    guitarsuite::dsp::PowerStageSag::Settings noSag;
+    noSag.amount = 0.0f;
+    sagOff.setSettings(noSag);
+    guitarsuite::dsp::PowerStageSag::Settings strongSag;
+    strongSag.amount = 0.70f;
+    strongSag.attackMs = 10.0f;
+    strongSag.releaseMs = 120.0f;
+    sagOn.setSettings(strongSag);
+    float noSagOutput = 0.0f;
+    float sagOutput = 0.0f;
+    for (int n = 0; n < 24000; ++n) {
+        noSagOutput = sagOff.processSample(0.8f);
+        sagOutput = sagOn.processSample(0.8f);
+    }
+    if (!(sagOutput < noSagOutput * 0.65f) ||
+        !(sagOn.envelope() > 0.7f))
+        return fail("Power-stage sag sustained-load response test failed");
+    const float loadedEnvelope = sagOn.envelope();
+    for (int n = 0; n < 4800; ++n)
+        (void)sagOn.processSample(0.0f);
+    if (!(sagOn.envelope() < loadedEnvelope * 0.5f))
+        return fail("Power-stage sag release recovery test failed");
+    if (!std::isfinite(sagOn.processSample(
+            std::numeric_limits<float>::quiet_NaN())))
+        return fail("Power-stage sag non-finite recovery test failed");
+
     return 0;
 }
