@@ -19,7 +19,7 @@ These are original voicing targets, not copies or claims of affiliation with com
 | METAL-3 | Thrash Edge | Aggressive upper mids, dry punch, quick gate response and less low-end bloom. Classic thrash, speed metal, crossover and punk-metal. |
 | METAL-4 | Doom / Sludge | Thick low mids, slower-feeling compression, dense harmonics and optional fuzzy edge. Doom, sludge, stoner and massive single-note riffs; must not become an indistinct low-frequency wash. |
 
-Initial DSP parameter sets now exist for all four metal archetypes. Regression tests confirm that the four configurations produce measurably different responses through the filtered-preamp prototype. They now also specify different settings for a lightweight envelope-based supply-sag stage following the preamp saturation. This is only a dynamic gain-reduction approximation, not a physical tube power-stage model; the voices still share the same nonlinear topology and have no independent phase-inverter, output-transformer or speaker-load models. They must not be presented as four completed amp models. Each finished voice must ultimately have its own gain structure, frequency shaping, dynamic response and power-stage behaviour.
+Initial DSP parameter sets now exist for all four metal archetypes and the MPC exposes those four alongside nine additional classic/modern voices. Regression tests compare the response of all thirteen configurations through the filtered-preamp prototype. They now also specify different settings for a lightweight envelope-based supply-sag stage following the preamp saturation. This is only a dynamic gain-reduction approximation, not a physical tube power-stage model; the voices still share the same nonlinear topology and have no independent phase-inverter, output-transformer or speaker-load models. They must not be presented as four completed amp models. Each finished voice must ultimately have its own gain structure, frequency shaping, dynamic response and power-stage behaviour.
 
 ### Metal controls
 
@@ -47,7 +47,7 @@ Provide these as distinct amp voices or carefully differentiated variants:
 8. Boutique smooth overdrive: rounded clipping, vocal mids and responsive cleanup; blues, fusion and expressive lead.
 9. Optional gritty solid-state / punk voice: direct, abrasive and fast; punk, alternative and grunge.
 
-These names describe tonal families, not exact emulations of named products. Avoid trademarked model names and avoid implying endorsement.
+The current 13 selectable voices cover the main requested families; American clean, Blackface clean, British chime, British hot-rodded lead, American modern high gain and boutique smooth overdrive have been added to the first seven. These remain parameter-set voicings on a shared nonlinear topology, not finished separate amp models. These names describe tonal families, not exact emulations of named products. Avoid trademarked model names and avoid implying endorsement.
 
 ## Gain and drive strategy
 
