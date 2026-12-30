@@ -35,7 +35,7 @@
   ],
   "file32": "VST/guitar-suite-arm32.so",
   "file64": "VST/guitar-suite-arm64.so",
-  "description": "Guitar Suite DSP prototype: input trim, 2x oversampled soft saturation with smoothed Drive, parallel Mix and output trim. Full amp and cabinet modelling is in development.",
+  "description": "Guitar Suite prototype: filtered amp preamp, 2x oversampled saturation, envelope-based supply-sag approximation, latency-aligned Mix and smoothed controls. Cabinet IR and circuit-specific power-stage modelling remain in development.",
   "license": "GPL-3.0-only",
   "sdk-version": "1.2"
 }
