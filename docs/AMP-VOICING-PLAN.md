@@ -1,6 +1,6 @@
 # Electric Amp & Distortion Voicing Plan
 
-Status: product specification. Initial parameter-set prototypes for the four metal voices and several classic voices now exist in `AmpVoicing.hpp`; they are not finished amp models, are not yet selectable in the MPC UI, and have not been hardware-validated.
+Status: thirteen selectable parameter-set prototypes now exist in `AmpVoicing.hpp` and the MPC UI; they are not finished separate amp models and have not been hardware-validated.
 
 ## Product goal
 
