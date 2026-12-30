@@ -41,12 +41,12 @@ public:
         case SaturationMode::Asymmetric: {
             // A small positive bias creates unequal positive/negative curvature.
             // Subtracting the zero-input value prevents a DC offset at silence.
-            constexpr float bias = 0.16f;
-            const float biasValue = std::tanh(bias * safeDrive);
-            const float normalization = std::tanh((1.0f + bias) * safeDrive) - biasValue;
+            constexpr float biasDrive = 0.20f;
+            const float biasValue = std::tanh(biasDrive);
+            const float normalization = std::tanh(safeDrive + biasDrive) - biasValue;
             if (!(normalization > 0.0f) || !std::isfinite(normalization))
                 return input;
-            shaped = (std::tanh((input + bias) * safeDrive) - biasValue) / normalization;
+            shaped = (std::tanh(input * safeDrive + biasDrive) - biasValue) / normalization;
             break;
         }
         case SaturationMode::Harder: {
