@@ -259,5 +259,32 @@ int main() {
             return fail("Amp preamp reset/silence stability test failed");
     }
 
+    // The MPC wrapper drives the preamp from its per-sample smoother. Verify
+    // this overload accepts changing drive while keeping its dry latency.
+    guitarsuite::dsp::AmpPreamp dynamicDrivePreamp;
+    dynamicDrivePreamp.prepare(48000.0);
+    double dynamicDriveDifference = 0.0;
+    for (int n = 0; n < 4096; ++n) {
+        const float inputSample = 0.3f * std::sin(
+            2.0f * 3.14159265358979323846f * 180.0f *
+            static_cast<float>(n) / 48000.0f);
+        const float drive = (n < 2048) ? 2.0f : 28.0f;
+        float delayedDry = 0.0f;
+        const float output = dynamicDrivePreamp.processSample(
+            inputSample, drive, delayedDry);
+        if (!std::isfinite(output) || !std::isfinite(delayedDry))
+            return fail("Amp preamp dynamic-drive finite-output test failed");
+        if (n == guitarsuite::dsp::AmpPreamp::latencySamples &&
+            !near(delayedDry, 0.3f * std::sin(
+                2.0f * 3.14159265358979323846f * 180.0f *
+                static_cast<float>(n - guitarsuite::dsp::AmpPreamp::latencySamples) /
+                48000.0f), 1.0e-5f))
+            return fail("Amp preamp dynamic-drive dry-latency test failed");
+        if (n >= 2048)
+            dynamicDriveDifference += std::abs(static_cast<double>(output));
+    }
+    if (!(dynamicDriveDifference > 1.0))
+        return fail("Amp preamp dynamic-drive processing test failed");
+
     return 0;
 }
