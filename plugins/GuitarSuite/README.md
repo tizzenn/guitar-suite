@@ -1,50 +1,74 @@
-# Guitar Suite — MPC host prototype
+# Guitar Suite — MPC standalone effect prototype
 
-Guitar Suite targets the Akai MPC Plugin SDK 1.2 and MPC Live II standalone. It is not a generic desktop VST build.
+Guitar Suite targets the official inMusic MPC Plugin Builder SDK 1.2 and standalone Akai MPC hardware. It is not a generic desktop VST3 plugin.
 
 ## Current signal path
 
-- Input trim with smoothed gain.
-- Input high-pass and preamp bandwidth filtering.
-- 2x oversampled nonlinear saturation.
-- Envelope-based supply-sag approximation with attack/release behaviour.
-- Output low-pass and broad bass/mid/treble shaping.
-- Latency-aligned dry/wet Mix and smoothed Bypass.
-- Stereo processing with one fixed DSP instance per channel.
+1. Stereo input trim with smoothed gain.
+2. Input high-pass and preamp bandwidth filtering.
+3. 2x oversampled nonlinear preamp stage with three selectable generic curves: symmetric tanh, asymmetric tanh and firmer rational soft clipping.
+4. Optional second cascaded waveshaping stage, also inside the 2x oversampled block.
+5. Envelope-based supply-sag approximation with attack/release behaviour.
+6. Output low-pass and broad bass/mid/treble amp tone controls.
+7. Dedicated cabinet-tone shaping: speaker-band high/low cuts, body and presence filters.
+8. Optional short 512-tap cabinet FIR response slot; identity by default and no bundled IR assets.
+9. Latency-aligned dry/wet Mix and smoothed Bypass.
 
-The MPC interface exposes fourteen selectable amp-voicing parameter sets and fourteen editable factory programs, including four dedicated metal directions: Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. These are DSP prototypes, not finished circuit models.
+The reported nonlinear-stage latency remains 15 host samples. Filter, curve and second-stage activation/Drive transitions are smoothed over approximately 15 ms. The plugin uses fixed DSP state and no dynamic allocation in the sample-processing path.
 
-## Not yet implemented or validated
+## Amp voices and factory programs
 
-- Circuit-specific multi-stage preamp and power-amp models.
-- Phase-inverter, output-transformer and speaker-load interaction.
-- Cabinet impulse-response loading and convolution.
-- Performance profiling and listening validation on physical MPC Live II.
-- Long-duration hardware stability and preset/state-recall verification.
+Fourteen selectable parameter-set voices and fourteen editable factory programs are exposed through the MPC choice parameter and menu overlay:
 
-Do not interpret the envelope-based sag approximation as a complete valve power-stage model, or the voicing parameter sets as commercial amplifier clones.
+- Modern Tight
+- Modern Lead
+- Thrash Edge
+- Doom / Sludge
+- British Classic Crunch
+- Vintage Combo Breakup
+- Gritty Punk
+- American Clean
+- Blackface Clean
+- British Chime
+- British Hot-Rodded Lead
+- American Modern High Gain
+- Boutique Smooth Overdrive
+- Grunge
 
-## Selectable amp voices and factory programs
+The four dedicated metal directions are Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. Grunge is a separate raw, mid-forward alternative voice with a looser low end than the tight metal channels.
 
-The MPC wrapper now exposes thirteen selectable DSP voicings through an MPC choice parameter and a menu overlay: Modern Tight, Modern Lead, Thrash Edge, Doom / Sludge, British Classic Crunch, Vintage Combo Breakup, Gritty Punk, American Clean, Blackface Clean, British Chime, British Hot-Rod Lead, American Modern High Gain and Boutique Smooth Overdrive and Grunge. Grunge is a separate raw, mid-forward alternative voice with a looser low end than the tight metal channels. The selected voicing updates both stereo amp channels at the start of the processing block, not inside the sample loop.
+Voices can select different nonlinear curves and optional cascaded gain settings, and each has distinct preamp, sag and cabinet-tone starting points. These are still parameter-set models on a shared DSP engine, not independent circuit simulations or commercial amplifier clones. The second stage is a generic waveshaper, not a physical tube stage.
 
-Fourteen initial factory programs are included as editable starting points, one per voicing, including Grunge Wall. The Drive control is a 0–200% multiplier over each voice's own base gain, so selecting a clean voice does not inherit the high-gain saturation of a metal preset. These are parameter-set prototypes, not finished independently modelled amplifiers. Switching voicings currently changes filter and sag settings; it does not yet switch distinct nonlinear circuit topologies or cabinet IRs.
+The Drive control is a 0–200% multiplier over each voice's own base gain. Factory programs include a starting Output trim, but their loudness has not yet been level-matched by controlled DI reamping.
 
-## Cabinet response status
+## Cabinet status and limitations
 
-A configurable 512-tap mono FIR foundation is now integrated at the end of each channel's amp chain. IR data is copied into fixed storage through a setup/configuration call, outside the audio callback. The default response is identity. This is only a short-response prototype (about 10.7 ms at 48 kHz); it is not yet a useful full-length cabinet IR library or a partitioned convolution engine. No IR files are bundled, and no cabinet selector is exposed in the MPC UI.
+The dedicated cabinet-tone filters provide a useful speaker-band starting response but are not a measured cabinet/microphone capture. The 512-tap FIR foundation is configurable outside the audio callback, but at 48 kHz it covers only about 10.7 ms. It is not a production-length cabinet IR engine, no IR files are bundled, and no IR selector is exposed in the MPC UI.
 
-## Build
+Still not implemented:
+- Circuit-specific preamp stages, phase inverter, valve power-stage and output-transformer models.
+- Speaker-load interaction and measured cabinet/microphone IR library.
+- Production-length partitioned convolution.
+- Noise gate and advanced routing.
 
-Build with the pinned official inMusic MPC Plugin Builder SDK 1.2. The SDK is intentionally not vendored in this repository. Follow its Getting Started guide and use its build and validation tooling.
+## Build and install
 
-## Validation checklist
+The current successful SDK 1.2 build produces both ARM32 and ARM64 plugin binaries. **MPC Live II uses the ARM64 binary.**
 
-- [x] Official SDK validator accepts the current plugin package (latest successful run is linked from the repository Actions tab).
-- [x] Build succeeds for the SDK's supported MPC ARM targets.
+- [Download the validated MPC SDK package](https://github.com/tizzenn/guitar-suite/actions/runs/52833988367/artifacts/18275188763)
+- The package is a GitHub Actions artifact, not a public release; GitHub retains it for 14 days.
+- Copy the generated plugin output folder into the MPC drive's `VST2 Plugins` folder, following the SDK's install notes.
+- On the MPC, use MPC OS 3.10.1 or later and enable External Plugin Support / Enhancements as required by the device settings.
+
+## Validation
+
+- [x] Host-independent DSP regression tests pass, including nonlinear curves, interrupted transitions, cabinet tone response and all fourteen amp-voice configurations.
+- [x] Official inMusic MPC Plugin SDK 1.2 build succeeds for ARM32 and ARM64.
+- [x] Official package validator: 0 errors, 0 warnings.
 - [ ] Load and test in MPC Desktop.
-- [ ] Load and test on physical MPC Live II with MPC OS 3.10.1+ and External Plugin Support enabled.
-- [ ] Verify mono/stereo routing, parameter changes, state/preset recall and bypass.
+- [ ] Load and test on physical MPC Live II.
+- [ ] Verify mono/stereo routing, parameter changes, state/preset recall and bypass on hardware.
 - [ ] Measure CPU, memory, latency and long-duration stability on hardware.
+- [ ] Level-match all factory programs with DI reamping and listening tests.
 
-This remains an engineering prototype until the physical-device release gates are complete.
+This remains an engineering prototype until the physical-device and sonic-validation gates are complete.
