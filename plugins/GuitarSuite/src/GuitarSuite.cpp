@@ -6,7 +6,7 @@
 
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
-#include "guitarsuite/dsp/SoftSaturator.hpp"
+#include "../../../include/guitarsuite/dsp/SoftSaturator.hpp"
 
 #include <algorithm>
 #include <cmath>
