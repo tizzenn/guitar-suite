@@ -211,7 +211,7 @@ int main() {
         if (n >= 11000) peakEnergy += static_cast<double>(filtered) * filtered;
     }
     const double peakRms = std::sqrt(peakEnergy / 1000.0);
-    if (!(peakRms > 0.70 && peakRms < 1.0))
+    if (!(peakRms > 1.30 && peakRms < 1.50))
         return fail("Biquad peaking EQ response test failed");
 
     Biquad invalidSafe;
