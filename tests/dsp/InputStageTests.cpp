@@ -396,5 +396,39 @@ int main() {
     if (!(ampWithSagEnergy < ampWithoutSagEnergy * 0.80))
         return fail("Amp preamp integrated sag response test failed");
 
+    // Cabinet FIR: exact impulse response, bounded size, invalid-data safety,
+    // and identity fallback. This validates the short FIR foundation, not a
+    // production-length partitioned cabinet convolution engine.
+    guitarsuite::dsp::CabinetFir cabinet;
+    constexpr std::array<float, 4> testIr{0.5f, -0.25f, 0.125f, 0.0625f};
+    if (!cabinet.setImpulseResponse(testIr.data(), testIr.size()) ||
+        cabinet.tapCount() != testIr.size())
+        return fail("Cabinet FIR IR setup test failed");
+    if (!near(cabinet.processSample(1.0f), testIr[0]) ||
+        !near(cabinet.processSample(0.0f), testIr[1]) ||
+        !near(cabinet.processSample(0.0f), testIr[2]) ||
+        !near(cabinet.processSample(0.0f), testIr[3]))
+        return fail("Cabinet FIR impulse response test failed");
+    if (cabinet.setImpulseResponse(testIr.data(),
+            guitarsuite::dsp::CabinetFir::maxTaps + 1))
+        return fail("Cabinet FIR maximum-tap guard test failed");
+    constexpr std::array<float, 2> invalidIr{
+        1.0f, std::numeric_limits<float>::quiet_NaN()
+    };
+    if (cabinet.setImpulseResponse(invalidIr.data(), invalidIr.size()))
+        return fail("Cabinet FIR non-finite IR rejection test failed");
+    cabinet.clear();
+    if (cabinet.tapCount() != 1 || !near(cabinet.processSample(0.375f), 0.375f))
+        return fail("Cabinet FIR identity fallback test failed");
+
+    // AmpPreamp owns and runs the cabinet FIR as its final stage.
+    guitarsuite::dsp::AmpPreamp ampWithCabinet;
+    ampWithCabinet.prepare(48000.0);
+    if (!ampWithCabinet.setCabinetImpulseResponse(testIr.data(), testIr.size()))
+        return fail("Amp preamp cabinet IR configuration test failed");
+    ampWithCabinet.reset();
+    if (!std::isfinite(ampWithCabinet.processSample(0.25f)))
+        return fail("Amp preamp cabinet FIR finite-output test failed");
+
     return 0;
 }
