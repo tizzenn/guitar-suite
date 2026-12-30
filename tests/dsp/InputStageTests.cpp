@@ -752,6 +752,10 @@ int main() {
     // Peak/RMS telemetry: finite-safe input, bounded ballistics and dB conversion.
     guitarsuite::dsp::LevelMeter meter;
     meter.prepare(48000.0);
+    guitarsuite::dsp::LevelMeter::Settings meterSettings;
+    meterSettings.peakReleaseMs = 50.0f;
+    meterSettings.rmsWindowMs = 100.0f;
+    meter.setSettings(meterSettings);
     std::array<float, 48000> meterTone{};
     meterTone.fill(0.5f);
     meter.processBlock(meterTone.data(), meterTone.size());
