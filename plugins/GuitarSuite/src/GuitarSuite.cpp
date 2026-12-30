@@ -49,17 +49,20 @@ public:
     {
         addParam(mpc::floatParam("input", "Input", -24.0f, 24.0f, 0.0f, "dB", 1));
         addParam(mpc::floatParam("output", "Output", -24.0f, 12.0f, 0.0f, "dB", 1));
-        addParam(mpc::floatParam("drive", "Drive", 0.0f, 36.0f, 0.0f, "dB", 1));
+        addParam(mpc::floatParam("drive", "Drive", 0.0f, 200.0f, 100.0f, "%", 0));
         addParam(mpc::floatParam("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         addParam(mpc::boolParam("bypass", "Bypass", false));
         addParam(mpc::choiceParam("amp", "Amp", {
             "Modern Tight", "Modern Lead", "Thrash Edge", "Doom / Sludge",
-            "British Crunch", "Vintage Combo", "Gritty Punk"
+            "British Crunch", "Vintage Combo", "Gritty Punk",
+            "American Clean", "Blackface Clean", "British Chime",
+            "British Hot-Rod Lead", "American Modern High Gain",
+            "Boutique Smooth OD"
         }, 0));
 
         // Factory programs are complete parameter snapshots. Amp voicings
         // remain independently selectable/editable after loading a program.
-        auto program = [this](const char* name, int voice, float driveDb,
+        auto program = [this](const char* name, int voice,
                               float inputDb, float outputDb, float mixPercent) {
             std::vector<float> values;
             values.reserve(kParameterCount);
@@ -67,18 +70,24 @@ public:
                 values.push_back(param(i).def);
             values[kInputTrim] = inputDb;
             values[kOutputTrim] = outputDb;
-            values[kDrive] = driveDb;
+            values[kDrive] = 100.0f;
             values[kMix] = mixPercent;
             values[kAmpVoice] = static_cast<float>(voice);
             addProgram(name, std::move(values));
         };
-        program("Modern Tight Rhythm", 0, 25.0f, 0.0f, -3.0f, 100.0f);
-        program("Modern Lead Sustain", 1, 29.0f, 0.0f, -4.0f, 100.0f);
-        program("Thrash Attack", 2, 24.0f, 0.0f, -3.0f, 100.0f);
-        program("Doom Wall", 3, 31.0f, 0.0f, -5.0f, 100.0f);
-        program("British Classic Crunch", 4, 17.0f, 0.0f, -2.0f, 100.0f);
-        program("Vintage Combo Breakup", 5, 10.0f, 0.0f, -1.0f, 100.0f);
-        program("Gritty Punk", 6, 22.0f, 0.0f, -2.0f, 100.0f);
+        program("Modern Tight Rhythm", 0, 0.0f, -3.0f, 100.0f);
+        program("Modern Lead Sustain", 1, 0.0f, -4.0f, 100.0f);
+        program("Thrash Attack", 2, 0.0f, -3.0f, 100.0f);
+        program("Doom Wall", 3, 0.0f, -5.0f, 100.0f);
+        program("British Classic Crunch", 4, 0.0f, -2.0f, 100.0f);
+        program("Vintage Combo Breakup", 5, 0.0f, -1.0f, 100.0f);
+        program("Gritty Punk", 6, 0.0f, -2.0f, 100.0f);
+        program("American Clean", 7, 0.0f, -1.0f, 100.0f);
+        program("Blackface Sparkle", 8, 0.0f, -1.0f, 100.0f);
+        program("British Chime", 9, 0.0f, -1.5f, 100.0f);
+        program("British Hot-Rod Lead", 10, 0.0f, -3.0f, 100.0f);
+        program("American Modern Gain", 11, 0.0f, -3.0f, 100.0f);
+        program("Boutique Smooth Drive", 12, 0.0f, -1.5f, 100.0f);
     }
 
     void prepare(double sampleRate, int /*maxBlockSize*/) override
@@ -90,7 +99,7 @@ public:
         active_.setTime(10.0f, sampleRate);
         inputGain_.snap(1.0f);
         outputGain_.snap(1.0f);
-        drive_.snap(1.0f);
+        drive_.snap(100.0f);
         mix_.snap(1.0f);
         active_.snap(1.0f);
         ampL_.prepare(sampleRate);
@@ -124,7 +133,7 @@ public:
 
         inputGain_.setTarget(dbToGain(get(kInputTrim)));
         outputGain_.setTarget(dbToGain(get(kOutputTrim)));
-        drive_.setTarget(dbToGain(get(kDrive)));
+        drive_.setTarget(std::clamp(get(kDrive), 0.0f, 200.0f));
         mix_.setTarget(std::clamp(get(kMix) * 0.01f, 0.0f, 1.0f));
         active_.setTarget(getBool(kBypass) ? 0.0f : 1.0f);
 
@@ -147,7 +156,8 @@ public:
 
             const float input = inputGain_.process();
             const float output = outputGain_.process();
-            const float drive = drive_.process();
+            const float driveMultiplier = drive_.process() * 0.01f;
+            const float drive = std::clamp(activeAmpDrive_ * driveMultiplier, 1.0f, 64.0f);
             const float wet = mix_.process();
             const float active = active_.process();
 
@@ -174,10 +184,15 @@ private:
             AmpVoicing::ModernTight, AmpVoicing::ModernLead,
             AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge,
             AmpVoicing::BritishClassicCrunch,
-            AmpVoicing::VintageComboBreakup, AmpVoicing::GrittyPunk
+            AmpVoicing::VintageComboBreakup, AmpVoicing::GrittyPunk,
+            AmpVoicing::AmericanClean, AmpVoicing::BlackfaceClean,
+            AmpVoicing::BritishChime, AmpVoicing::BritishHotRoddedLead,
+            AmpVoicing::AmericanModernHighGain,
+            AmpVoicing::BoutiqueSmoothOverdrive
         };
-        const int safeVoice = std::clamp(voice, 0, 6);
+        const int safeVoice = std::clamp(voice, 0, 12);
         const auto settings = guitarsuite::dsp::settingsFor(voices[safeVoice]);
+        activeAmpDrive_ = settings.drive;
         ampL_.setSettings(settings);
         ampR_.setSettings(settings);
         activeAmpVoice_ = safeVoice;
@@ -197,6 +212,7 @@ private:
     mpc::dsp::Smoother mix_;
     mpc::dsp::Smoother active_;
     int activeAmpVoice_ = -1;
+    float activeAmpDrive_ = 8.0f;
     guitarsuite::dsp::AmpPreamp ampL_;
     guitarsuite::dsp::AmpPreamp ampR_;
 };
