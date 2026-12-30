@@ -39,7 +39,7 @@ The four dedicated metal directions are Modern Tight, Modern Lead, Thrash Edge a
 
 Voices can select different nonlinear curves and optional cascaded gain settings, and each has distinct preamp, sag and cabinet-tone starting points. These are still parameter-set models on a shared DSP engine, not independent circuit simulations or commercial amplifier clones. The second stage is a generic waveshaper, not a physical tube stage.
 
-The Drive control is a 0–200% multiplier over each voice's own base gain. Factory programs include a starting Output trim, but their loudness has not yet been level-matched by controlled DI reamping.
+The Drive control is a 0–200% multiplier over each voice's own base gain. Gate is a 0–100% threshold control, referenced to the post-Input-trim signal; factory programs use conservative amounts for high-gain voices and leave clean voices off. Factory programs include a starting Output trim, but their loudness has not yet been level-matched by controlled DI reamping.
 
 ## Cabinet status and limitations
 
@@ -62,7 +62,7 @@ The current successful SDK 1.2 build produces both ARM32 and ARM64 plugin binari
 
 ## Validation
 
-- [x] Host-independent DSP regression tests pass, including nonlinear curves, interrupted transitions, cabinet tone response and all fourteen amp-voice configurations.
+- [x] Host-independent DSP regression tests pass, including nonlinear curves, interrupted transitions, cabinet tone response, gate behaviour and all fourteen amp-voice configurations.
 - [x] Official inMusic MPC Plugin SDK 1.2 build succeeds for ARM32 and ARM64.
 - [x] Official package validator: 0 errors, 0 warnings.
 - [ ] Load and test in MPC Desktop.
