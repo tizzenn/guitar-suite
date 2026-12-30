@@ -1,0 +1,35 @@
+# Build output
+/build/
+/cmake-build-*/
+/out/
+/dist/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+
+# C/C++ artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.bin
+*.elf
+*.map
+*.pdb
+
+# Generated audio and local test captures
+*.wav
+*.aiff
+*.flac
+*.mp3
+
+# Local SDK/toolchain packages (do not commit proprietary SDK files)
+third_party/akai-sdk/
+_sdk/
