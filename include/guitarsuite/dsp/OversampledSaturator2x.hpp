@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cmath>
 
 namespace guitarsuite::dsp {
 
@@ -26,14 +27,15 @@ public:
 
     [[nodiscard]] float processSample(float input, float drive,
                                       float& delayedDry) noexcept {
+        const float safeInput = std::isfinite(input) ? input : 0.0f;
         delayedDry = dryDelay_[dryPosition_];
-        dryDelay_[dryPosition_] = input;
+        dryDelay_[dryPosition_] = safeInput;
         dryPosition_ = (dryPosition_ + 1) % dryDelay_.size();
 
         // Insert a zero between host-rate samples; the interpolation filter
         // has gain 2 to restore unity DC gain after zero stuffing.
         const float even = firPush(interpolationHistory_, interpolationPosition_,
-                                   input * 2.0f);
+                                   safeInput * 2.0f);
         const float shapedEven = SoftSaturator::processSample(even, drive);
         const float output = firPush(decimationHistory_, decimationPosition_,
                                      shapedEven);
