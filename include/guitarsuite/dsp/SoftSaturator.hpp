@@ -6,8 +6,9 @@
 namespace guitarsuite::dsp {
 
 // Smooth, symmetric waveshaper intended as a first preamp-stage building block.
-// Drive is a linear multiplier (>= 1). The curve is normalized so its
-// small-signal slope remains approximately unity as drive increases.
+// Drive is a linear multiplier (>= 1). The curve is normalized so an input
+// magnitude of 1 maps close to 1, giving a predictable full-scale reference.
+// This makeup normalization increases small-signal gain as Drive rises.
 //
 // This is deliberately not marketed as an alias-free amp model. Oversampling
 // and anti-alias filtering are a separate, measured follow-up stage.
