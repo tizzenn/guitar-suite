@@ -2,7 +2,7 @@
   "kit": "mpc-red",
   "pages": [
     {
-      "name": "INPUT",
+      "name": "AMP & INPUT",
       "controls": [
         {
           "param": "Amp",
@@ -11,6 +11,10 @@
         },
         {
           "param": "Input",
+          "widget": "knob"
+        },
+        {
+          "param": "Drive",
           "widget": "knob"
         },
         {
