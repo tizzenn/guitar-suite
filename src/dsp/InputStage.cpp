@@ -11,14 +11,17 @@ constexpr float kDbToLinearScale = 0.1151292546497022842f; // ln(10) / 20
 }
 
 void InputStage::prepare(double sampleRate, double smoothingTimeSeconds) noexcept {
-    smoothingTimeSeconds_ = std::max(0.0, smoothingTimeSeconds);
+    const double safeRampSeconds = std::isfinite(smoothingTimeSeconds)
+        ? std::clamp(smoothingTimeSeconds, 0.0, 10.0)
+        : 0.0;
     gainSmoother_.setCurrentAndTargetValue(1.0f);
-    gainSmoother_.reset(sampleRate, smoothingTimeSeconds_);
+    gainSmoother_.reset(sampleRate, safeRampSeconds);
     gainSmoother_.setCurrentAndTargetValue(1.0f);
 }
 
 void InputStage::setInputTrimDb(float decibels) noexcept {
-    const float boundedDb = std::clamp(decibels, kMinimumTrimDb, kMaximumTrimDb);
+    const float safeDb = std::isfinite(decibels) ? decibels : 0.0f;
+    const float boundedDb = std::clamp(safeDb, kMinimumTrimDb, kMaximumTrimDb);
     const float linearGain = std::exp(boundedDb * kDbToLinearScale);
     gainSmoother_.setTargetValue(linearGain);
 }
