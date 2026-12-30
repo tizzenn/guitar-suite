@@ -14,7 +14,13 @@ enum class AmpVoicing {
     DoomSludge,
     BritishClassicCrunch,
     VintageComboBreakup,
-    GrittyPunk
+    GrittyPunk,
+    AmericanClean,
+    BlackfaceClean,
+    BritishChime,
+    BritishHotRoddedLead,
+    AmericanModernHighGain,
+    BoutiqueSmoothOverdrive
 };
 
 [[nodiscard]] inline AmpPreamp::Settings settingsFor(AmpVoicing voicing) noexcept {
@@ -103,6 +109,78 @@ enum class AmpVoicing {
         settings.powerSagAmount = 0.10f;
         settings.powerSagAttackMs = 4.0f;
         settings.powerSagReleaseMs = 65.0f;
+        break;
+    case AmpVoicing::AmericanClean:
+        settings.inputHighPassHz = 55.0f;
+        settings.preampLowPassHz = 14500.0f;
+        settings.drive = 1.0f;
+        settings.bassDb = 0.5f;
+        settings.midDb = 0.0f;
+        settings.trebleDb = 1.0f;
+        settings.outputLowPassHz = 15500.0f;
+        settings.powerSagAmount = 0.05f;
+        settings.powerSagAttackMs = 24.0f;
+        settings.powerSagReleaseMs = 240.0f;
+        break;
+    case AmpVoicing::BlackfaceClean:
+        settings.inputHighPassHz = 62.0f;
+        settings.preampLowPassHz = 15500.0f;
+        settings.drive = 1.0f;
+        settings.bassDb = 1.0f;
+        settings.midDb = -2.5f;
+        settings.trebleDb = 2.5f;
+        settings.outputLowPassHz = 16500.0f;
+        settings.powerSagAmount = 0.08f;
+        settings.powerSagAttackMs = 22.0f;
+        settings.powerSagReleaseMs = 210.0f;
+        break;
+    case AmpVoicing::BritishChime:
+        settings.inputHighPassHz = 72.0f;
+        settings.preampLowPassHz = 15000.0f;
+        settings.drive = 2.5f;
+        settings.bassDb = -0.5f;
+        settings.midDb = 1.5f;
+        settings.trebleDb = 3.0f;
+        settings.outputLowPassHz = 15800.0f;
+        settings.powerSagAmount = 0.12f;
+        settings.powerSagAttackMs = 16.0f;
+        settings.powerSagReleaseMs = 150.0f;
+        break;
+    case AmpVoicing::BritishHotRoddedLead:
+        settings.inputHighPassHz = 82.0f;
+        settings.preampLowPassHz = 9200.0f;
+        settings.drive = 22.0f;
+        settings.bassDb = -0.5f;
+        settings.midDb = 4.0f;
+        settings.trebleDb = 1.5f;
+        settings.outputLowPassHz = 10200.0f;
+        settings.powerSagAmount = 0.28f;
+        settings.powerSagAttackMs = 14.0f;
+        settings.powerSagReleaseMs = 150.0f;
+        break;
+    case AmpVoicing::AmericanModernHighGain:
+        settings.inputHighPassHz = 105.0f;
+        settings.preampLowPassHz = 8500.0f;
+        settings.drive = 26.0f;
+        settings.bassDb = -1.0f;
+        settings.midDb = 1.5f;
+        settings.trebleDb = 1.0f;
+        settings.outputLowPassHz = 9800.0f;
+        settings.powerSagAmount = 0.18f;
+        settings.powerSagAttackMs = 9.0f;
+        settings.powerSagReleaseMs = 105.0f;
+        break;
+    case AmpVoicing::BoutiqueSmoothOverdrive:
+        settings.inputHighPassHz = 68.0f;
+        settings.preampLowPassHz = 11200.0f;
+        settings.drive = 6.5f;
+        settings.bassDb = 0.5f;
+        settings.midDb = 2.8f;
+        settings.trebleDb = 0.5f;
+        settings.outputLowPassHz = 12000.0f;
+        settings.powerSagAmount = 0.24f;
+        settings.powerSagAttackMs = 20.0f;
+        settings.powerSagReleaseMs = 190.0f;
         break;
     }
     return settings;
