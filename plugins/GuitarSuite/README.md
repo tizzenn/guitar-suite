@@ -25,6 +25,10 @@ The DSP core also contains seven starting amp-voicing parameter sets, including 
 
 Do not interpret the envelope-based sag approximation as a complete valve power-stage model, or the voicing parameter sets as commercial amplifier clones.
 
+## Cabinet response status
+
+A configurable 512-tap mono FIR foundation is now integrated at the end of each channel's amp chain. IR data is copied into fixed storage through a setup/configuration call, outside the audio callback. The default response is identity. This is only a short-response prototype (about 10.7 ms at 48 kHz); it is not yet a useful full-length cabinet IR library or a partitioned convolution engine. No IR files are bundled, and no cabinet selector is exposed in the MPC UI.
+
 ## Build
 
 Build with the pinned official inMusic MPC Plugin Builder SDK 1.2. The SDK is intentionally not vendored in this repository. Follow its Getting Started guide and use its build and validation tooling.
