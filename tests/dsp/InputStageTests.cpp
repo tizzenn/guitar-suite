@@ -63,6 +63,7 @@ int main() {
 
     stage.setInputTrimDb(std::numeric_limits<float>::infinity());
     safeSamples = {0.25f, -0.25f};
+    mono[0] = safeSamples.data();
     stage.process(AudioBufferView{mono.data(), mono.size(), safeSamples.size()});
     if (!near(safeSamples[0], 0.25f) || !near(safeSamples[1], -0.25f))
         return fail("Infinite input trim fallback test failed");
