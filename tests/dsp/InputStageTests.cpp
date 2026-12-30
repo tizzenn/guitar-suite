@@ -372,6 +372,35 @@ int main() {
     if (!(cabinetToneDifference > 1.0))
         return fail("Dedicated cabinet tone response test failed");
 
+    // Confirm the gate is wired ahead of the actual AmpPreamp chain,
+    // not merely working as an isolated helper.
+    guitarsuite::dsp::AmpPreamp ungatedAmp;
+    guitarsuite::dsp::AmpPreamp gatedAmp;
+    ungatedAmp.prepare(48000.0);
+    gatedAmp.prepare(48000.0);
+    guitarsuite::dsp::AmpPreamp::Settings ungatedSettings;
+    auto gatedSettings = ungatedSettings;
+    gatedSettings.gateThresholdDb = -40.0f;
+    ungatedAmp.setSettings(ungatedSettings);
+    gatedAmp.setSettings(gatedSettings);
+    double ungatedNoiseEnergy = 0.0;
+    double gatedNoiseEnergy = 0.0;
+    for (int n = 0; n < 24000; ++n) {
+        const float inputSample = 0.001f * std::sin(
+            2.0f * 3.14159265358979323846f * 220.0f *
+            static_cast<float>(n) / 48000.0f);
+        const float ungated = ungatedAmp.processSample(inputSample);
+        const float gated = gatedAmp.processSample(inputSample);
+        if (!std::isfinite(ungated) || !std::isfinite(gated))
+            return fail("Integrated amp noise gate finite-output test failed");
+        if (n >= 12000) {
+            ungatedNoiseEnergy += static_cast<double>(ungated) * ungated;
+            gatedNoiseEnergy += static_cast<double>(gated) * gated;
+        }
+    }
+    if (!(gatedNoiseEnergy < ungatedNoiseEnergy * 0.02))
+        return fail("Integrated amp noise gate attenuation test failed");
+
     shapedPreamp.reset();
     for (int n = 0; n < 64; ++n) {
         const float output = shapedPreamp.processSample(0.0f);
