@@ -12,7 +12,7 @@ Guitar Suite targets the Akai MPC Plugin SDK 1.2 and MPC Live II standalone. It 
 - Latency-aligned dry/wet Mix and smoothed Bypass.
 - Stereo processing with one fixed DSP instance per channel.
 
-The DSP core also contains thirteen starting amp-voicing parameter sets, including four metal directions: Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. These are currently DSP prototypes, not selectable factory presets in the MPC interface and not finished circuit models.
+The MPC interface exposes thirteen selectable amp-voicing parameter sets and thirteen editable factory programs, including four dedicated metal directions: Modern Tight, Modern Lead, Thrash Edge and Doom / Sludge. These are DSP prototypes, not finished circuit models.
 
 ## Not yet implemented or validated
 
