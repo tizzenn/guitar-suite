@@ -1,5 +1,6 @@
 #include "guitarsuite/dsp/InputStage.hpp"
-#include "guitarsuite/dsp/SoftSaturator.hpp"\n#include "guitarsuite/dsp/OversampledSaturator2x.hpp"
+#include "guitarsuite/dsp/SoftSaturator.hpp"
+#include "guitarsuite/dsp/OversampledSaturator2x.hpp"
 
 #include <array>
 #include <cmath>
@@ -33,7 +34,6 @@ int main() {
     if (!near(left[0], 0.5f) || !near(left[2], 1.0f) || !near(right[0], 0.2f))
         return fail("Input trim +6 dB test failed");
 
-    // A ramp is continuous across blocks and reaches its target exactly.
     stage.prepare(48000.0, 0.01);
     stage.setInputTrimDb(-6.0f);
     std::array<float, 64> firstBlock{};
@@ -53,7 +53,6 @@ int main() {
         !near(secondBlock.back(), expectedGain))
         return fail("Input trim smoothing convergence test failed");
 
-    // NaN and infinities must not poison the smoother or output.
     stage.prepare(48000.0, 0.0);
     stage.setInputTrimDb(std::numeric_limits<float>::quiet_NaN());
     std::array<float, 2> safeSamples{0.5f, -0.5f};
@@ -69,20 +68,15 @@ int main() {
     if (!near(safeSamples[0], 0.25f) || !near(safeSamples[1], -0.25f))
         return fail("Infinite input trim fallback test failed");
 
-    // Empty and invalid buffers are safe no-ops.
     stage.process(AudioBufferView{nullptr, 0, 0});
     float* nullChannel = nullptr;
     std::array<float*, 1> invalid{nullChannel};
     stage.process(AudioBufferView{invalid.data(), invalid.size(), 8});
 
     using guitarsuite::dsp::SoftSaturator;
-
-    // Full-scale normalization provides a predictable output reference;
-    // makeup gain intentionally rises with Drive.
     if (!near(SoftSaturator::processSample(0.001f, 8.0f), 0.008f, 2.0e-5f))
         return fail("Soft saturator makeup-gain test failed");
 
-    // Symmetry, monotonicity and finite output across the intended drive range.
     const float positive = SoftSaturator::processSample(0.5f, 12.0f);
     const float negative = SoftSaturator::processSample(-0.5f, 12.0f);
     const float moderate = SoftSaturator::processSample(0.1f, 4.0f);
@@ -103,6 +97,61 @@ int main() {
                   std::numeric_limits<float>::infinity()),
               SoftSaturator::processSample(0.5f, 1.0f)))
         return fail("Soft saturator non-finite input test failed");
+
+    // The dry branch must be delayed by exactly the latency reported to MPC.
+    guitarsuite::dsp::OversampledSaturator2x oversampled;
+    for (int n = 0; n <= guitarsuite::dsp::OversampledSaturator2x::latencySamples; ++n) {
+        float delayedDry = 0.0f;
+        const float impulse = (n == 0) ? 1.0f : 0.0f;
+        (void)oversampled.processSample(impulse, 16.0f, delayedDry);
+        if (n == guitarsuite::dsp::OversampledSaturator2x::latencySamples) {
+            if (!near(delayedDry, 1.0f))
+                return fail("2x oversampler dry latency alignment test failed");
+        } else if (!near(delayedDry, 0.0f)) {
+            return fail("2x oversampler dry latency early-output test failed");
+        }
+    }
+
+    // Measure the folded third harmonic at 0.4 cycles/sample from a 0.2
+    // cycles/sample sine. Require at least 20 dB alias reduction at 2x.
+    oversampled.reset();
+    double naiveAliasCos = 0.0, naiveAliasSin = 0.0;
+    double osAliasCos = 0.0, osAliasSin = 0.0;
+    double naiveFundCos = 0.0, naiveFundSin = 0.0;
+    double osFundCos = 0.0, osFundSin = 0.0;
+    constexpr int totalSamples = 6000;
+    constexpr int settleSamples = 1000;
+    constexpr int measuredSamples = totalSamples - settleSamples;
+    for (int n = 0; n < totalSamples; ++n) {
+        const float inputSample = 0.8f * std::sin(
+            2.0f * 3.14159265358979323846f * 0.2f * static_cast<float>(n));
+        const float naive = SoftSaturator::processSample(inputSample, 16.0f);
+        float delayedDry = 0.0f;
+        const float filtered = oversampled.processSample(inputSample, 16.0f, delayedDry);
+        if (n >= settleSamples) {
+            const double aliasPhase = 2.0 * 3.14159265358979323846 * 0.4 * n;
+            const double fundPhase = 2.0 * 3.14159265358979323846 * 0.2 * n;
+            naiveAliasCos += naive * std::cos(aliasPhase);
+            naiveAliasSin += naive * std::sin(aliasPhase);
+            osAliasCos += filtered * std::cos(aliasPhase);
+            osAliasSin += filtered * std::sin(aliasPhase);
+            naiveFundCos += naive * std::cos(fundPhase);
+            naiveFundSin += naive * std::sin(fundPhase);
+            osFundCos += filtered * std::cos(fundPhase);
+            osFundSin += filtered * std::sin(fundPhase);
+        }
+    }
+    const auto amplitude = [](double real, double imag) {
+        return 2.0 * std::sqrt(real * real + imag * imag) / 5000.0;
+    };
+    const double naiveAlias = amplitude(naiveAliasCos, naiveAliasSin);
+    const double osAlias = amplitude(osAliasCos, osAliasSin);
+    const double naiveFund = amplitude(naiveFundCos, naiveFundSin);
+    const double osFund = amplitude(osFundCos, osFundSin);
+    if (!(osAlias < naiveAlias * 0.1))
+        return fail("2x oversampler alias-reduction test failed (target >=20 dB)");
+    if (!(osFund > naiveFund * 0.9 && osFund < naiveFund * 1.1))
+        return fail("2x oversampler passband/fundamental test failed");
 
     return 0;
 }
