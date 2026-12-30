@@ -16,6 +16,8 @@ class OversampledSaturator2x final {
 public:
     static constexpr int latencySamples = 15;
 
+    void setMode(SaturationMode mode) noexcept { mode_ = mode; }
+
     void reset() noexcept {
         interpolationHistory_.fill(0.0f);
         decimationHistory_.fill(0.0f);
@@ -36,12 +38,12 @@ public:
         // has gain 2 to restore unity DC gain after zero stuffing.
         const float even = firPush(interpolationHistory_, interpolationPosition_,
                                    safeInput * 2.0f);
-        const float shapedEven = SoftSaturator::processSample(even, drive);
+        const float shapedEven = SoftSaturator::processSample(even, drive, mode_);
         const float output = firPush(decimationHistory_, decimationPosition_,
                                      shapedEven);
 
         const float odd = firPush(interpolationHistory_, interpolationPosition_, 0.0f);
-        const float shapedOdd = SoftSaturator::processSample(odd, drive);
+        const float shapedOdd = SoftSaturator::processSample(odd, drive, mode_);
         (void)firPush(decimationHistory_, decimationPosition_, shapedOdd);
 
         return output;
@@ -70,6 +72,7 @@ private:
         return output;
     }
 
+    SaturationMode mode_ = SaturationMode::Symmetric;
     std::array<float, 31> interpolationHistory_{};
     std::array<float, 31> decimationHistory_{};
     std::array<float, latencySamples> dryDelay_{};
