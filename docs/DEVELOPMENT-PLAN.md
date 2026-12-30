@@ -23,7 +23,8 @@
 - [x] Implement input trim, smoothed gain, RBJ filters, finite-value guards, and stereo-safe processing.
 - [x] Define real-time callback rules: fixed storage, no allocation/locks, bounded work, and latency-aligned dry/wet paths.
 - [x] Add regression coverage for alias reduction, filter response, topology changes, cabinet-tone response, and all fourteen amp-voice configurations.
-- [x] Add allocation-free input/output peak and RMS metering in the DSP core, with finite-safe ballistics and dB conversion.\n- [ ] Expose meter values in the MPC host UI and calibrate levels on physical MPC Live II.
+- [x] Add allocation-free input/output peak and RMS metering in the DSP core, with finite-safe ballistics and dB conversion.
+- [ ] Expose meter values in the MPC host UI and calibrate levels on physical MPC Live II.
 - [ ] Measure baseline and worst-case CPU on MPC Live II.
 
 ## Milestone 3 — acoustic and bass foundations
