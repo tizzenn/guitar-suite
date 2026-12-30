@@ -18,6 +18,14 @@ public:
 
     void setMode(SaturationMode mode) noexcept { mode_ = mode; }
 
+    // Optional second nonlinear gain stage, kept inside the same 2x domain
+    // so it adds no extra host-rate latency. Zero disables it entirely.
+    void setSecondStage(float drive, SaturationMode mode) noexcept {
+        secondStageDrive_ = std::isfinite(drive)
+            ? std::clamp(drive, 0.0f, 16.0f) : 0.0f;
+        secondStageMode_ = mode;
+    }
+
     void reset() noexcept {
         interpolationHistory_.fill(0.0f);
         decimationHistory_.fill(0.0f);
@@ -38,12 +46,18 @@ public:
         // has gain 2 to restore unity DC gain after zero stuffing.
         const float even = firPush(interpolationHistory_, interpolationPosition_,
                                    safeInput * 2.0f);
-        const float shapedEven = SoftSaturator::processSample(even, drive, mode_);
+        float shapedEven = SoftSaturator::processSample(even, drive, mode_);
+        if (secondStageDrive_ > 0.0f)
+            shapedEven = SoftSaturator::processSample(
+                shapedEven, secondStageDrive_, secondStageMode_);
         const float output = firPush(decimationHistory_, decimationPosition_,
                                      shapedEven);
 
         const float odd = firPush(interpolationHistory_, interpolationPosition_, 0.0f);
-        const float shapedOdd = SoftSaturator::processSample(odd, drive, mode_);
+        float shapedOdd = SoftSaturator::processSample(odd, drive, mode_);
+        if (secondStageDrive_ > 0.0f)
+            shapedOdd = SoftSaturator::processSample(
+                shapedOdd, secondStageDrive_, secondStageMode_);
         (void)firPush(decimationHistory_, decimationPosition_, shapedOdd);
 
         return output;
@@ -73,6 +87,8 @@ private:
     }
 
     SaturationMode mode_ = SaturationMode::Symmetric;
+    SaturationMode secondStageMode_ = SaturationMode::Asymmetric;
+    float secondStageDrive_ = 0.0f;
     std::array<float, 31> interpolationHistory_{};
     std::array<float, 31> decimationHistory_{};
     std::array<float, latencySamples> dryDelay_{};
