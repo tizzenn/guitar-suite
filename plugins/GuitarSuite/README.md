@@ -56,7 +56,7 @@ Still not implemented:
 
 The current successful SDK 1.2 build produces both ARM32 and ARM64 plugin binaries. **MPC Live II uses the ARM64 binary.**
 
-- [Download the validated MPC SDK package](https://github.com/tizzenn/guitar-suite/actions/runs/52833988367/artifacts/18275188763)
+- [Download the validated MPC SDK package](https://github.com/tizzenn/guitar-suite/actions/runs/52836009104/artifacts/18275829535)
 - The package is a GitHub Actions artifact, not a public release; GitHub retains it for 14 days.
 - Copy the generated plugin output folder into the MPC drive's `VST2 Plugins` folder, following the SDK's install notes.
 - On the MPC, use MPC OS 3.10.1 or later and enable External Plugin Support / Enhancements as required by the device settings.
