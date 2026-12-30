@@ -20,18 +20,22 @@
     },
     {
       "parameter": 2,
+      "label": "Drive"
+    },
+    {
+      "parameter": 3,
       "label": "Mix"
     }
   ],
   "shiftKnobs": [
     {
-      "parameter": 3,
+      "parameter": 4,
       "label": "Bypass"
     }
   ],
   "file32": "VST/guitar-suite-arm32.so",
   "file64": "VST/guitar-suite-arm64.so",
-  "description": "Guitar Suite initial host-integration prototype: clean input/output gain staging and mix control.",
+  "description": "Guitar Suite prototype: input trim, normalized soft saturation with smoothed Drive, parallel Mix and output trim. Oversampling is not yet implemented.",
   "license": "GPL-3.0-only",
   "sdk-version": "1.2"
 }
