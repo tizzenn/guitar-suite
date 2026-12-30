@@ -385,7 +385,7 @@ int main() {
     gatedAmp.setGateThresholdDb(-40.0f);
     double ungatedNoiseEnergy = 0.0;
     double gatedNoiseEnergy = 0.0;
-    for (int n = 0; n < 24000; ++n) {
+    for (int n = 0; n < 48000; ++n) {
         const float inputSample = 0.001f * std::sin(
             2.0f * 3.14159265358979323846f * 220.0f *
             static_cast<float>(n) / 48000.0f);
@@ -393,7 +393,7 @@ int main() {
         const float gated = gatedAmp.processSample(inputSample);
         if (!std::isfinite(ungated) || !std::isfinite(gated))
             return fail("Integrated amp noise gate finite-output test failed");
-        if (n >= 12000) {
+        if (n >= 24000) {
             ungatedNoiseEnergy += static_cast<double>(ungated) * ungated;
             gatedNoiseEnergy += static_cast<double>(gated) * gated;
         }
