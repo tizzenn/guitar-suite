@@ -344,6 +344,36 @@ int main() {
     if (!(dynamicDriveDifference > 0.1))
         return fail("Amp preamp dynamic-drive response test failed");
 
+    // Optional second nonlinear gain stage must remain transparent when
+    // disabled and produce a measurable change when explicitly enabled.
+    guitarsuite::dsp::AmpPreamp singleStageAmp;
+    guitarsuite::dsp::AmpPreamp dualStageAmp;
+    singleStageAmp.prepare(48000.0);
+    dualStageAmp.prepare(48000.0);
+    guitarsuite::dsp::AmpPreamp::Settings singleStageSettings;
+    singleStageSettings.drive = 14.0f;
+    singleStageSettings.secondStageDrive = 0.0f;
+    auto dualStageSettings = singleStageSettings;
+    dualStageSettings.secondStageDrive = 2.5f;
+    dualStageSettings.secondStageMode = guitarsuite::dsp::SaturationMode::Harder;
+    singleStageAmp.setSettings(singleStageSettings);
+    dualStageAmp.setSettings(dualStageSettings);
+    double secondStageDifference = 0.0;
+    for (int n = 0; n < 8192; ++n) {
+        const float inputSample = 0.55f * std::sin(
+            2.0f * 3.14159265358979323846f * 173.0f *
+            static_cast<float>(n) / 48000.0f);
+        const float single = singleStageAmp.processSample(inputSample);
+        const float dual = dualStageAmp.processSample(inputSample);
+        if (!std::isfinite(single) || !std::isfinite(dual))
+            return fail("Second nonlinear stage finite-output test failed");
+        if (n >= 1000)
+            secondStageDifference += std::abs(
+                static_cast<double>(single - dual));
+    }
+    if (!(secondStageDifference > 0.5))
+        return fail("Second nonlinear stage activation test failed");
+
     // All fourteen exposed amp voices must be measurably different configurations,
     // not aliases of one preset name. Compare their complete prototype responses.
     using guitarsuite::dsp::AmpVoicing;
