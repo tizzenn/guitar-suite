@@ -18,7 +18,7 @@
 
 ## Milestone 2 — DSP foundation
 - [x] Create initial host-independent DSP core and unit-test harness.
-- [ ] Complete input/output trim, meters, smoothing, filters, and safe gain staging (input/output trim, smoothing, RBJ filters, and the first filtered preamp are integrated in the MPC wrapper; meters, broader parameter controls, and hardware validation remain).
+- [ ] Complete input/output trim, meters, smoothing, filters, and safe gain staging (input/output trim, smoothing, RBJ filters, the first filtered preamp, and an envelope-based supply-sag prototype are integrated in the MPC wrapper; meters, broader parameter controls, and hardware validation remain).
 - [ ] Establish real-time thread-safety rules and automated tests.
 - [ ] Measure baseline CPU and latency.
 
@@ -29,7 +29,7 @@
 - [ ] Validate Spanish guitar, ukulele, and bass input cases.
 
 ## Milestone 4 — electric amp and cabinet engine
-- [x] Prototype a 2x oversampled nonlinear stage and integrate the first filtered preamp chain into the MPC wrapper; 4x comparison, circuit-specific modelling, power-stage dynamics and cabinet IR remain.
+- [x] Prototype a 2x oversampled nonlinear stage and integrate the first filtered preamp chain into the MPC wrapper; 4x comparison, circuit-specific modelling beyond the initial sag approximation, and cabinet IR remain.
 - [ ] Compare modelling approaches through controlled listening.
 - [ ] Implement cabinet IR convolution after resource and CPU budgets are known.
 - [ ] Validate dynamic response and aliasing on hardware.
