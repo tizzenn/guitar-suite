@@ -88,12 +88,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/guitar-suite-ui-preview"
           python tools/preview_ui.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --out "$RUNNER_TEMP/guitar-suite-ui-preview" 2>&1 | tee "$RUNNER_TEMP/guitar-suite-ui-preview.log"
           grep -Fq '0 problems' "$RUNNER_TEMP/guitar-suite-ui-preview.log"
-        uses: actions/upload-artifact@v4
-        with:
-          name: guitar-suite-mpc-sdk-1.2
-          path: plugins/GuitarSuite/build/tizzenn - VST - Guitar Suite/
-          if-no-files-found: error
-          retention-days: 14
 
       - name: Upload MPC touch UI preview
         uses: actions/upload-artifact@v4
