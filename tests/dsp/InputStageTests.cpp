@@ -291,29 +291,32 @@ int main() {
     if (!(dynamicDriveDifference > 0.1))
         return fail("Amp preamp dynamic-drive response test failed");
 
-    // All seven exposed amp voices must be measurably different configurations,
+    // All thirteen exposed amp voices must be measurably different configurations,
     // not aliases of one preset name. Compare their complete prototype responses.
     using guitarsuite::dsp::AmpVoicing;
-    constexpr std::array<AmpVoicing, 7> metalVoicings{
+    constexpr std::array<AmpVoicing, 13> ampVoicings{
         AmpVoicing::ModernTight, AmpVoicing::ModernLead,
         AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge,
         AmpVoicing::BritishClassicCrunch, AmpVoicing::VintageComboBreakup,
-        AmpVoicing::GrittyPunk
+        AmpVoicing::GrittyPunk, AmpVoicing::AmericanClean,
+        AmpVoicing::BlackfaceClean, AmpVoicing::BritishChime,
+        AmpVoicing::BritishHotRoddedLead, AmpVoicing::AmericanModernHighGain,
+        AmpVoicing::BoutiqueSmoothOverdrive
     };
-    std::array<guitarsuite::dsp::AmpPreamp, 7> metalAmps;
-    for (std::size_t i = 0; i < metalAmps.size(); ++i) {
-        metalAmps[i].prepare(48000.0);
-        metalAmps[i].setSettings(guitarsuite::dsp::settingsFor(metalVoicings[i]));
+    std::array<guitarsuite::dsp::AmpPreamp, 13> ampVoices;
+    for (std::size_t i = 0; i < ampVoices.size(); ++i) {
+        ampVoices[i].prepare(48000.0);
+        ampVoices[i].setSettings(guitarsuite::dsp::settingsFor(ampVoicings[i]));
     }
-    std::array<double, 21> pairwiseDifferences{};
+    std::array<double, 78> pairwiseDifferences{};
     for (int n = 0; n < 8192; ++n) {
         const float time = static_cast<float>(n) / 48000.0f;
         const float inputSample = 0.22f * std::sin(2.0f * 3.14159265358979323846f * 110.0f * time)
                                 + 0.12f * std::sin(2.0f * 3.14159265358979323846f * 880.0f * time)
                                 + 0.05f * std::sin(2.0f * 3.14159265358979323846f * 4100.0f * time);
-        std::array<float, 7> outputs{};
-        for (std::size_t i = 0; i < metalAmps.size(); ++i) {
-            outputs[i] = metalAmps[i].processSample(inputSample);
+        std::array<float, 13> outputs{};
+        for (std::size_t i = 0; i < ampVoices.size(); ++i) {
+            outputs[i] = ampVoices[i].processSample(inputSample);
             if (!std::isfinite(outputs[i]))
                 return fail("Amp voicing produced non-finite output");
         }
@@ -329,7 +332,7 @@ int main() {
     }
     for (const double difference : pairwiseDifferences) {
         if (!(difference > 0.5))
-            return fail("Amp voicings are not sufficiently distinct");
+            return fail("All amp voicings must have distinct responses");
     }
 
     // Power-stage supply sag should respond to sustained level and recover
