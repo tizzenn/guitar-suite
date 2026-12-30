@@ -3,6 +3,7 @@
 #include "guitarsuite/dsp/OversampledSaturator2x.hpp"
 #include "guitarsuite/dsp/Biquad.hpp"
 #include "guitarsuite/dsp/AmpPreamp.hpp"
+#include "guitarsuite/dsp/AmpVoicing.hpp"
 
 #include <array>
 #include <cmath>
@@ -289,6 +290,45 @@ int main() {
     }
     if (!(dynamicDriveDifference > 0.1))
         return fail("Amp preamp dynamic-drive response test failed");
+
+    // Four metal voices must be measurably different configurations, not
+    // aliases of one preset name. Compare their complete prototype responses.
+    using guitarsuite::dsp::AmpVoicing;
+    constexpr std::array<AmpVoicing, 4> metalVoicings{
+        AmpVoicing::ModernTight, AmpVoicing::ModernLead,
+        AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge
+    };
+    std::array<guitarsuite::dsp::AmpPreamp, 4> metalAmps;
+    for (std::size_t i = 0; i < metalAmps.size(); ++i) {
+        metalAmps[i].prepare(48000.0);
+        metalAmps[i].setSettings(guitarsuite::dsp::settingsFor(metalVoicings[i]));
+    }
+    std::array<double, 6> pairwiseDifferences{};
+    for (int n = 0; n < 8192; ++n) {
+        const float time = static_cast<float>(n) / 48000.0f;
+        const float inputSample = 0.22f * std::sin(2.0f * 3.14159265358979323846f * 110.0f * time)
+                                + 0.12f * std::sin(2.0f * 3.14159265358979323846f * 880.0f * time)
+                                + 0.05f * std::sin(2.0f * 3.14159265358979323846f * 4100.0f * time);
+        std::array<float, 4> outputs{};
+        for (std::size_t i = 0; i < metalAmps.size(); ++i) {
+            outputs[i] = metalAmps[i].processSample(inputSample);
+            if (!std::isfinite(outputs[i]))
+                return fail("Metal amp voicing produced non-finite output");
+        }
+        std::size_t pair = 0;
+        for (std::size_t i = 0; i < outputs.size(); ++i) {
+            for (std::size_t j = i + 1; j < outputs.size(); ++j) {
+                if (n >= 1000)
+                    pairwiseDifferences[pair] += std::abs(
+                        static_cast<double>(outputs[i] - outputs[j]));
+                ++pair;
+            }
+        }
+    }
+    for (const double difference : pairwiseDifferences) {
+        if (!(difference > 0.5))
+            return fail("Metal amp voicings are not sufficiently distinct");
+    }
 
     return 0;
 }
