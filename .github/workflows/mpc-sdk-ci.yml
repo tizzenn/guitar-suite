@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "plugins/GuitarSuite/**"
+      - "include/**"
       - ".github/workflows/mpc-sdk-ci.yml"
   workflow_dispatch:
 
