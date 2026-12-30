@@ -1,12 +1,13 @@
 // GuitarSuite.cpp
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// MPC host integration prototype: gain staging and a 2x oversampled
-// nonlinear stage. This is not yet the finished amp/acoustic engine.
+// MPC host integration prototype: filtered preamp, 2x oversampled
+// nonlinear stage and latency-aligned parallel mix. This is not yet the
+// finished amp/cabinet engine.
 
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
-#include "../../../include/guitarsuite/dsp/OversampledSaturator2x.hpp"
+#include "../../../include/guitarsuite/dsp/AmpPreamp.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -34,7 +35,7 @@ public:
         info.isInstrument = false;
         info.numInputs = 2;
         info.numOutputs = 2;
-        info.latencySamples = guitarsuite::dsp::OversampledSaturator2x::latencySamples;
+        info.latencySamples = guitarsuite::dsp::AmpPreamp::latencySamples;
         info.tailSamples = 16; // Flush the short FIR history after input stops.
         return info;
     }
@@ -60,8 +61,8 @@ public:
         drive_.snap(1.0f);
         mix_.snap(1.0f);
         active_.snap(1.0f);
-        saturatorL_.reset();
-        saturatorR_.reset();
+        ampL_.prepare(sampleRate);
+        ampR_.prepare(sampleRate);
     }
 
     void reset() override
@@ -71,8 +72,8 @@ public:
         drive_.snap(dbToGain(get(kDrive)));
         mix_.snap(get(kMix) * 0.01f);
         active_.snap(getBool(kBypass) ? 0.0f : 1.0f);
-        saturatorL_.reset();
-        saturatorR_.reset();
+        ampL_.reset();
+        ampR_.reset();
     }
 
     void process(mpc::ProcessContext& ctx) override
@@ -114,8 +115,8 @@ public:
 
             float delayedDryL = 0.0f;
             float delayedDryR = 0.0f;
-            const float wetL = saturatorL_.processSample(dryL * input, drive, delayedDryL);
-            const float wetR = saturatorR_.processSample(dryR * input, drive, delayedDryR);
+            const float wetL = ampL_.processSample(dryL * input, drive, delayedDryL);
+            const float wetR = ampR_.processSample(dryR * input, drive, delayedDryR);
 
             const float blendedL = (delayedDryL + (wetL - delayedDryL) * wet) * output;
             const float blendedR = (delayedDryR + (wetR - delayedDryR) * wet) * output;
@@ -141,8 +142,8 @@ private:
     mpc::dsp::Smoother drive_;
     mpc::dsp::Smoother mix_;
     mpc::dsp::Smoother active_;
-    guitarsuite::dsp::OversampledSaturator2x saturatorL_;
-    guitarsuite::dsp::OversampledSaturator2x saturatorR_;
+    guitarsuite::dsp::AmpPreamp ampL_;
+    guitarsuite::dsp::AmpPreamp ampR_;
 };
 
 MPC_PLUGIN_ENTRY(GuitarSuite)
