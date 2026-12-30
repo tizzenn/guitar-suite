@@ -262,7 +262,9 @@ int main() {
     // The MPC wrapper drives the preamp from its per-sample smoother. Verify
     // this overload accepts changing drive while keeping its dry latency.
     guitarsuite::dsp::AmpPreamp dynamicDrivePreamp;
+    guitarsuite::dsp::AmpPreamp fixedDrivePreamp;
     dynamicDrivePreamp.prepare(48000.0);
+    fixedDrivePreamp.prepare(48000.0);
     double dynamicDriveDifference = 0.0;
     for (int n = 0; n < 4096; ++n) {
         const float inputSample = 0.3f * std::sin(
@@ -270,21 +272,23 @@ int main() {
             static_cast<float>(n) / 48000.0f);
         const float drive = (n < 2048) ? 2.0f : 28.0f;
         float delayedDry = 0.0f;
+        float fixedDry = 0.0f;
         const float output = dynamicDrivePreamp.processSample(
             inputSample, drive, delayedDry);
-        if (!std::isfinite(output) || !std::isfinite(delayedDry))
+        const float fixedOutput = fixedDrivePreamp.processSample(
+            inputSample, 2.0f, fixedDry);
+        if (!std::isfinite(output) || !std::isfinite(delayedDry) ||
+            !std::isfinite(fixedOutput) || !std::isfinite(fixedDry))
             return fail("Amp preamp dynamic-drive finite-output test failed");
         if (n == guitarsuite::dsp::AmpPreamp::latencySamples &&
-            !near(delayedDry, 0.3f * std::sin(
-                2.0f * 3.14159265358979323846f * 180.0f *
-                static_cast<float>(n - guitarsuite::dsp::AmpPreamp::latencySamples) /
-                48000.0f), 1.0e-5f))
+            !near(delayedDry, 0.0f, 1.0e-5f))
             return fail("Amp preamp dynamic-drive dry-latency test failed");
         if (n >= 2048)
-            dynamicDriveDifference += std::abs(static_cast<double>(output));
+            dynamicDriveDifference += std::abs(
+                static_cast<double>(output - fixedOutput));
     }
-    if (!(dynamicDriveDifference > 1.0))
-        return fail("Amp preamp dynamic-drive processing test failed");
+    if (!(dynamicDriveDifference > 0.1))
+        return fail("Amp preamp dynamic-drive response test failed");
 
     return 0;
 }
