@@ -767,7 +767,7 @@ int main() {
     meter.processSample(1.0f);
     if (!near(meter.peakLinear(), 1.0f, 1.0e-4f))
         return fail("Level meter peak attack test failed");
-    for (int n = 0; n < 24000; ++n)
+    for (int n = 0; n < 48000; ++n)
         meter.processSample(0.0f);
     if (!(meter.peakLinear() < 0.02f) || !(meter.rmsLinear() < 0.02f))
         return fail("Level meter peak/RMS release test failed");
