@@ -63,7 +63,7 @@ The current successful SDK 1.2 build produces both ARM32 and ARM64 plugin binari
 
 ## Validation
 
-- [x] Host-independent DSP regression tests pass, including nonlinear curves, interrupted transitions, cabinet tone response, gate behaviour and all fourteen amp-voice configurations.
+- [x] Host-independent DSP regression tests pass, including multi-frequency/level alias sweeps, nonlinear curves, interrupted transitions, cabinet tone response, gate behaviour and all fourteen amp-voice configurations.
 - [x] Official inMusic MPC Plugin SDK 1.2 build succeeds for ARM32 and ARM64.
 - [x] Official package validator: 0 errors, 0 warnings.
 - [ ] Load and test in MPC Desktop.
