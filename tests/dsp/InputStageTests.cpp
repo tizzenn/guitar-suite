@@ -356,6 +356,26 @@ int main() {
         AmpVoicing::BritishHotRoddedLead, AmpVoicing::AmericanModernHighGain,
         AmpVoicing::BoutiqueSmoothOverdrive, AmpVoicing::Grunge
     };
+    constexpr std::array<guitarsuite::dsp::SaturationMode, 14> expectedModes{
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Asymmetric,
+        guitarsuite::dsp::SaturationMode::Harder,
+        guitarsuite::dsp::SaturationMode::Asymmetric,
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Harder,
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Asymmetric,
+        guitarsuite::dsp::SaturationMode::Asymmetric,
+        guitarsuite::dsp::SaturationMode::Symmetric,
+        guitarsuite::dsp::SaturationMode::Asymmetric
+    };
+    for (std::size_t i = 0; i < ampVoicings.size(); ++i) {
+        if (guitarsuite::dsp::settingsFor(ampVoicings[i]).saturationMode != expectedModes[i])
+            return fail("Amp voicing nonlinear topology assignment test failed");
+    }
     std::array<guitarsuite::dsp::AmpPreamp, 14> ampVoices;
     for (std::size_t i = 0; i < ampVoices.size(); ++i) {
         ampVoices[i].prepare(48000.0);
