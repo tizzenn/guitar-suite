@@ -374,6 +374,44 @@ int main() {
     if (!(secondStageDifference > 0.5))
         return fail("Second nonlinear stage activation test failed");
 
+    // Changing clipping curves and enabling/disabling stage two must
+    // interpolate rather than switch abruptly, including interrupted ramps.
+    guitarsuite::dsp::OversampledSaturator2x morphingSaturator;
+    float previousMorphOutput = 0.0f;
+    for (int n = 0; n < 512; ++n) {
+        float dry = 0.0f;
+        const float inputSample = 0.25f * std::sin(
+            2.0f * 3.14159265358979323846f * 220.0f *
+            static_cast<float>(n) / 48000.0f);
+        previousMorphOutput = morphingSaturator.processSample(
+            inputSample, 12.0f, dry);
+    }
+    morphingSaturator.setMode(guitarsuite::dsp::SaturationMode::Asymmetric, 720);
+    morphingSaturator.setSecondStage(
+        2.5f, guitarsuite::dsp::SaturationMode::Harder, 720);
+    float maxMorphStep = 0.0f;
+    for (int n = 0; n < 1200; ++n) {
+        if (n == 180) {
+            morphingSaturator.setMode(
+                guitarsuite::dsp::SaturationMode::Harder, 720);
+            morphingSaturator.setSecondStage(
+                0.0f, guitarsuite::dsp::SaturationMode::Asymmetric, 720);
+        }
+        float dry = 0.0f;
+        const float inputSample = 0.25f * std::sin(
+            2.0f * 3.14159265358979323846f * 220.0f *
+            static_cast<float>(n + 512) / 48000.0f);
+        const float output = morphingSaturator.processSample(
+            inputSample, 12.0f, dry);
+        if (!std::isfinite(output) || !std::isfinite(dry))
+            return fail("Saturation topology morph finite-output test failed");
+        maxMorphStep = std::max(maxMorphStep,
+                                std::abs(output - previousMorphOutput));
+        previousMorphOutput = output;
+    }
+    if (!(maxMorphStep < 0.20f))
+        return fail("Saturation topology morph continuity test failed");
+
     // All fourteen exposed amp voices must be measurably different configurations,
     // not aliases of one preset name. Compare their complete prototype responses.
     using guitarsuite::dsp::AmpVoicing;
