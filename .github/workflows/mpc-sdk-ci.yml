@@ -81,6 +81,29 @@ jobs:
         working-directory: mpc-plugin-sdk
         run: python tools/build.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --target all --verbose
 
+      - name: Render MPC touch UI preview and reject layout warnings
+        working-directory: mpc-plugin-sdk
+        run: |
+          python3 -m pip install Pillow
+          mkdir -p "$RUNNER_TEMP/guitar-suite-ui-preview"
+          python tools/preview_ui.py "$GITHUB_WORKSPACE/plugins/GuitarSuite" --out "$RUNNER_TEMP/guitar-suite-ui-preview" 2>&1 | tee "$RUNNER_TEMP/guitar-suite-ui-preview.log"
+          grep -Eq '^0 problems
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitar-suite-mpc-sdk-1.2
+          path: plugins/GuitarSuite/build/tizzenn - VST - Guitar Suite/
+          if-no-files-found: error
+          retention-days: 14
+ "$RUNNER_TEMP/guitar-suite-ui-preview.log"
+
+      - name: Upload MPC touch UI preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitar-suite-mpc-ui-preview
+          path: ${{ runner.temp }}/guitar-suite-ui-preview/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload validated MPC plugin package
         uses: actions/upload-artifact@v4
         with:
