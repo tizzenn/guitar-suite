@@ -29,7 +29,7 @@ public:
         const float safeDrive = std::isfinite(drive)
             ? std::clamp(drive, 0.0f, 16.0f) : 0.0f;
         const int samples = std::clamp(smoothingSamples, 1, 8192);
-        if (safeDrive > 0.0f && secondStageMixTarget_ <= 0.0f)
+        if (safeDrive > 0.0f && secondStageMix_ <= 1.0e-6f)
             secondStageDriveCurrent_ = safeDrive;
         secondStageDriveTarget_ = safeDrive;
         secondStageDriveStep_ =
