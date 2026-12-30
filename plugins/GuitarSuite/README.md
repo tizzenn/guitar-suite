@@ -25,6 +25,12 @@ The DSP core also contains seven starting amp-voicing parameter sets, including 
 
 Do not interpret the envelope-based sag approximation as a complete valve power-stage model, or the voicing parameter sets as commercial amplifier clones.
 
+## Selectable amp voices and factory programs
+
+The MPC wrapper now exposes seven selectable DSP voicings through an MPC choice parameter and a menu overlay: Modern Tight, Modern Lead, Thrash Edge, Doom / Sludge, British Classic Crunch, Vintage Combo Breakup and Gritty Punk. The selected voicing updates both stereo amp channels at the start of the processing block, not inside the sample loop.
+
+Seven initial factory programs are included as editable starting points: Modern Tight Rhythm, Modern Lead Sustain, Thrash Attack, Doom Wall, British Classic Crunch, Vintage Combo Breakup and Gritty Punk. These are parameter-set prototypes, not finished independently modelled amplifiers. Switching voicings currently changes filter and sag settings; it does not yet switch distinct nonlinear circuit topologies or cabinet IRs.
+
 ## Cabinet response status
 
 A configurable 512-tap mono FIR foundation is now integrated at the end of each channel's amp chain. IR data is copied into fixed storage through a setup/configuration call, outside the audio callback. The default response is identity. This is only a short-response prototype (about 10.7 ms at 48 kHz); it is not yet a useful full-length cabinet IR library or a partitioned convolution engine. No IR files are bundled, and no cabinet selector is exposed in the MPC UI.
