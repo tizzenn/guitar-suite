@@ -786,7 +786,7 @@ int main() {
     // AmpPreamp exposes pre-gate input and post-cabinet output telemetry.
     guitarsuite::dsp::AmpPreamp meteredAmp;
     meteredAmp.prepare(48000.0);
-    for (int n = 0; n < 12000; ++n) {
+    for (int n = 0; n < 48000; ++n) {
         const float sample = 0.45f * std::sin(
             2.0f * 3.14159265358979323846f * 110.0f *
             static_cast<float>(n) / 48000.0f);
