@@ -362,5 +362,39 @@ int main() {
             std::numeric_limits<float>::quiet_NaN())))
         return fail("Power-stage sag non-finite recovery test failed");
 
+    // Verify that the sag stage is actually wired into AmpPreamp, rather than
+    // only testing PowerStageSag as an isolated utility.
+    guitarsuite::dsp::AmpPreamp ampWithoutSag;
+    guitarsuite::dsp::AmpPreamp ampWithSag;
+    ampWithoutSag.prepare(48000.0);
+    ampWithSag.prepare(48000.0);
+    guitarsuite::dsp::AmpPreamp::Settings ampDrySettings;
+    ampDrySettings.drive = 16.0f;
+    ampDrySettings.powerSagAmount = 0.0f;
+    auto ampSagSettings = ampDrySettings;
+    ampSagSettings.powerSagAmount = 0.70f;
+    ampSagSettings.powerSagAttackMs = 10.0f;
+    ampSagSettings.powerSagReleaseMs = 120.0f;
+    ampWithoutSag.setSettings(ampDrySettings);
+    ampWithSag.setSettings(ampSagSettings);
+    double ampWithoutSagEnergy = 0.0;
+    double ampWithSagEnergy = 0.0;
+    constexpr int ampSagSamples = 24000;
+    for (int n = 0; n < ampSagSamples; ++n) {
+        const float inputSample = 0.65f * std::sin(
+            2.0f * 3.14159265358979323846f * 220.0f *
+            static_cast<float>(n) / 48000.0f);
+        const float withoutSag = ampWithoutSag.processSample(inputSample);
+        const float withSag = ampWithSag.processSample(inputSample);
+        if (!std::isfinite(withoutSag) || !std::isfinite(withSag))
+            return fail("Amp preamp integrated sag finite-output test failed");
+        if (n >= 12000) {
+            ampWithoutSagEnergy += static_cast<double>(withoutSag) * withoutSag;
+            ampWithSagEnergy += static_cast<double>(withSag) * withSag;
+        }
+    }
+    if (!(ampWithSagEnergy < ampWithoutSagEnergy * 0.80))
+        return fail("Amp preamp integrated sag response test failed");
+
     return 0;
 }
