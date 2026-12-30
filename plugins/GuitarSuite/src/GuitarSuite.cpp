@@ -6,7 +6,7 @@
 
 #include "mpc_plugin.h"
 #include "dsp/smoother.h"
-#include "../../../include/guitarsuite/dsp/SoftSaturator.hpp"
+#include "../../../include/guitarsuite/dsp/OversampledSaturator2x.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -34,7 +34,7 @@ public:
         info.isInstrument = false;
         info.numInputs = 2;
         info.numOutputs = 2;
-        info.tailSamples = 1; // No time-based processing/tail in this prototype.
+        info.latencySamples = guitarsuite::dsp::OversampledSaturator2x::latencySamples;\n        info.tailSamples = 16; // Flush the short FIR history after input stops.
         return info;
     }
 
@@ -130,7 +130,7 @@ private:
     mpc::dsp::Smoother outputGain_;
     mpc::dsp::Smoother drive_;
     mpc::dsp::Smoother mix_;
-    mpc::dsp::Smoother active_;
+    mpc::dsp::Smoother active_;\n    guitarsuite::dsp::OversampledSaturator2x saturatorL_;\n    guitarsuite::dsp::OversampledSaturator2x saturatorR_;
 };
 
 MPC_PLUGIN_ENTRY(GuitarSuite)
