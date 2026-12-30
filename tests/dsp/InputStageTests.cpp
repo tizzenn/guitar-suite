@@ -319,24 +319,24 @@ int main() {
     if (!(dynamicDriveDifference > 0.1))
         return fail("Amp preamp dynamic-drive response test failed");
 
-    // All thirteen exposed amp voices must be measurably different configurations,
+    // All fourteen exposed amp voices must be measurably different configurations,
     // not aliases of one preset name. Compare their complete prototype responses.
     using guitarsuite::dsp::AmpVoicing;
-    constexpr std::array<AmpVoicing, 13> ampVoicings{
+    constexpr std::array<AmpVoicing, 14> ampVoicings{
         AmpVoicing::ModernTight, AmpVoicing::ModernLead,
         AmpVoicing::ThrashEdge, AmpVoicing::DoomSludge,
         AmpVoicing::BritishClassicCrunch, AmpVoicing::VintageComboBreakup,
         AmpVoicing::GrittyPunk, AmpVoicing::AmericanClean,
         AmpVoicing::BlackfaceClean, AmpVoicing::BritishChime,
         AmpVoicing::BritishHotRoddedLead, AmpVoicing::AmericanModernHighGain,
-        AmpVoicing::BoutiqueSmoothOverdrive
+        AmpVoicing::BoutiqueSmoothOverdrive, AmpVoicing::Grunge
     };
-    std::array<guitarsuite::dsp::AmpPreamp, 13> ampVoices;
+    std::array<guitarsuite::dsp::AmpPreamp, 14> ampVoices;
     for (std::size_t i = 0; i < ampVoices.size(); ++i) {
         ampVoices[i].prepare(48000.0);
         ampVoices[i].setSettings(guitarsuite::dsp::settingsFor(ampVoicings[i]));
     }
-    std::array<double, 78> pairwiseDifferences{};
+    std::array<double, 91> pairwiseDifferences{};
     for (int n = 0; n < 8192; ++n) {
         const float time = static_cast<float>(n) / 48000.0f;
         const float inputSample = 0.22f * std::sin(2.0f * 3.14159265358979323846f * 110.0f * time)
