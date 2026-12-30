@@ -2,7 +2,7 @@
 
 A high-quality, multi-instrument audio effects plugin designed primarily for standalone Akai MPC hardware, with the MPC Live II as the first target.
 
-**Project status:** architecture and development foundation. No audio engine or MPC binary is implemented yet.
+**Project status:** early DSP foundation and MPC host-wrapper prototype are in the repository. The host wrapper has not yet been built or validated with the official SDK, and no MPC binary has been verified.
 
 ## Product goals
 
@@ -18,7 +18,7 @@ A high-quality, multi-instrument audio effects plugin designed primarily for sta
 
 The primary target is the **official inMusic MPC Plugin Builder SDK** and its MPC-compatible external-plugin format/build target. This is not interchangeable with an ordinary desktop VST2 or VST3 binary.
 
-The first hardware target is **MPC Live II**. The development workflow is to validate a minimal plugin in MPC Desktop first, then test on actual MPC Live II hardware. A desktop build is a development aid, not proof of standalone compatibility.
+The first hardware target is **MPC Live II**. The SDK supports the 32-bit ARM MPC family, including Live II, and documents MPC Desktop builds. The workflow is to validate a minimal plugin in MPC Desktop first, then test on actual MPC Live II hardware. A desktop build is a development aid, not proof of standalone compatibility.
 
 This policy remains in force until a demonstrably better option is found and verified on the target hardware.
 
@@ -59,7 +59,12 @@ Style Morph is a planned feature for smooth transitions between compatible sound
 .
 ├── README.md
 ├── LICENSE
-├── .gitignore
+├── CMakeLists.txt
+├── include/guitarsuite/dsp/
+├── src/dsp/
+├── tests/dsp/
+├── plugins/GuitarSuite/
+├── .github/workflows/
 └── docs/
     ├── ARCHITECTURE.md
     ├── DSP-QUALITY.md
@@ -73,4 +78,4 @@ The project is intended to be licensed under **GPL-3.0-only**. Third-party SDKs,
 
 ## Current milestone
 
-**Milestone 0 — project foundation:** establish architecture and engineering requirements, verify the official MPC SDK/toolchain, and build the smallest possible valid external plugin before investing in the full DSP engine.
+**Milestone 0 — project foundation:** architecture and engineering requirements are recorded; a host-independent input-trim DSP prototype and initial MPC effect wrapper exist. Next: pin the official SDK, build its reference example, and validate Guitar Suite through the SDK before expanding the DSP engine.
