@@ -1,0 +1,24 @@
+{
+  "name": "Guitar Suite",
+  "manufacturer": "tizzenn",
+  "version": "0.1.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "GtS1",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "GtrSuite",
+  "knobs": [
+    { "parameter": 0, "label": "Input" },
+    { "parameter": 1, "label": "Output" },
+    { "parameter": 2, "label": "Mix" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 3, "label": "Bypass" }
+  ],
+  "file32": "VST/guitar-suite-arm32.so",
+  "file64": "VST/guitar-suite-arm64.so",
+  "description": "Guitar Suite initial host-integration prototype: clean input/output gain staging and mix control.",
+  "license": "GPL-3.0-only"
+}
