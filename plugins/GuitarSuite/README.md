@@ -19,7 +19,6 @@ The DSP core also contains thirteen starting amp-voicing parameter sets, includi
 - Circuit-specific multi-stage preamp and power-amp models.
 - Phase-inverter, output-transformer and speaker-load interaction.
 - Cabinet impulse-response loading and convolution.
-- Selectable amp/preset control in the MPC UI.
 - Performance profiling and listening validation on physical MPC Live II.
 - Long-duration hardware stability and preset/state-recall verification.
 
