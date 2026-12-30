@@ -77,3 +77,15 @@ Next validation work:
 3. Measure peak/RMS gain and level-match listening tests before choosing defaults.
 4. Add a preamp-stage model with level-dependent response and controls that remain musically predictable.
 5. Profile on MPC Live II hardware and document real CPU headroom, latency, and stability.
+
+
+## Second-order filter primitives
+
+A real-time-safe RBJ biquad primitive is now available for the forthcoming amp signal chain:
+- Low-pass and high-pass sections for pre/post distortion bandwidth shaping.
+- Peaking EQ sections for the amp tone controls and focused voicing.
+- Double-precision coefficient design with bounded sample rate, frequency, Q and gain inputs.
+- Direct-form-II-transposed sample processing with fixed state, denormal flushing and non-finite recovery.
+- Coefficients are designed/configured outside the sample loop; the audio callback only evaluates the filter recurrence.
+
+The filters are unit-tested for DC rejection, high-frequency rejection, a +6 dB peaking response and recovery after invalid input. They are DSP primitives, not yet wired into the amplifier signal path. Their stability and response still need broader sweeps and listening validation before being used for production amp voicings.
