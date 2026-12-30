@@ -39,7 +39,7 @@
   ],
   "file32": "VST/guitar-suite-arm32.so",
   "file64": "VST/guitar-suite-arm64.so",
-  "description": "Guitar Suite prototype: thirteen selectable amp voicings, per-voice base gain with Drive multiplier, filtered preamp, 2x oversampled saturation, envelope-based supply-sag approximation and configurable bounded 512-tap cabinet FIR foundation. Full-length partitioned cabinet convolution and circuit-specific power-stage modelling remain in development.",
+  "description": "Guitar Suite prototype: fourteen selectable amp voicings, three 2x-oversampled nonlinear curves, optional cascaded gain stage with smoothed transitions, envelope-based supply-sag approximation, dedicated cabinet-tone shaping and a configurable bounded 512-tap cabinet FIR foundation. Circuit-specific power-stage modelling and production-length partitioned cabinet convolution remain in development.",
   "license": "GPL-3.0-only",
   "sdk-version": "1.2"
 }
