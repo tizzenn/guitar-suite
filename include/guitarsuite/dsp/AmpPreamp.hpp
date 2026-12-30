@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Biquad.hpp"
+#include "CabinetFir.hpp"
 #include "OversampledSaturator2x.hpp"
 #include "PowerStageSag.hpp"
 
@@ -71,7 +72,16 @@ public:
         treble_.reset();
         saturator_.reset();
         powerStage_.reset();
+        cabinet_.reset();
     }
+
+    // Configure/copy the cabinet response outside the audio callback.
+    [[nodiscard]] bool setCabinetImpulseResponse(const float* impulse,
+                                                 std::size_t tapCount) noexcept {
+        return cabinet_.setImpulseResponse(impulse, tapCount);
+    }
+
+    void clearCabinetImpulseResponse() noexcept { cabinet_.clear(); }
 
     [[nodiscard]] float processSample(float input) noexcept {
         float delayedDry = 0.0f;
@@ -91,7 +101,8 @@ public:
         float output = outputLowPass_.processSample(powerOutput);
         output = bass_.processSample(output);
         output = mid_.processSample(output);
-        return treble_.processSample(output);
+        output = treble_.processSample(output);
+        return cabinet_.processSample(output);
     }
 
 private:
@@ -110,6 +121,7 @@ private:
     Biquad treble_;
     OversampledSaturator2x saturator_;
     PowerStageSag powerStage_;
+    CabinetFir cabinet_;
 };
 
 } // namespace guitarsuite::dsp
