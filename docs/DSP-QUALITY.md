@@ -2,6 +2,27 @@
 
 Quality is a measured and listened-to outcome, not a feature count.
 
+## Cabinet response prototype
+
+A bounded 512-tap time-domain FIR stage now sits at the end of the AmpPreamp
+chain. Its impulse response is copied into fixed storage through an explicit
+configuration call intended for a non-audio thread or safe setup boundary.
+The sample loop uses fixed arrays only and performs no allocation or locking.
+An identity impulse is used by default, so the stage is transparent until an
+IR is supplied.
+
+This is an engineering foundation, not a finished cabinet simulator:
+- At 48 kHz, 512 taps cover only about 10.7 ms.
+- The direct convolution cost grows linearly with tap count and must be profiled
+  on the MPC ARM target before shipping useful IR lengths.
+- No cabinet IR assets are bundled and no factory cabinet choices are exposed.
+- A production-length cabinet engine will require measured ARM performance and
+  likely a partitioned/block convolution implementation.
+
+Tests verify impulse response, tap bounds, rejection of non-finite IR data,
+identity fallback, and AmpPreamp integration. They do not establish sonic
+quality or real-time performance on MPC Live II.
+
 ## Core requirements
 
 - Floating-point internal processing with deliberate headroom.
