@@ -65,8 +65,8 @@ The reference build must finish with its validator reporting OK before Guitar Su
 - MPC Live II support and the minimum standalone firmware requirement: **documented upstream**.
 - SDK 1.2 release and reviewed commit: **identified and pinned in this document**.
 - MPC Desktop support: **documented upstream for MPC 3.11**.
-- SDK reference example built locally: **not yet tested**.
-- Guitar Suite SDK build and validator: **not yet tested**.
+- SDK reference example built by the repository's MPC SDK CI workflow: **passed**.
+- Guitar Suite SDK build and official validator in CI: **passed on commit `2f5e60ea`**.
 - MPC Desktop load: **not yet tested**.
 - Physical MPC Live II load/audio/performance: **not yet tested**.
 
