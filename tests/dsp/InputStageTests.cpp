@@ -153,5 +153,27 @@ int main() {
     if (!(osFund > naiveFund * 0.9 && osFund < naiveFund * 1.1))
         return fail("2x oversampler passband/fundamental test failed");
 
+    // The oversampler is also safe as a standalone DSP primitive: invalid
+    // host samples must not poison its FIR history or delayed dry branch.
+    oversampled.reset();
+    const std::array<float, 4> invalidInputs{
+        std::numeric_limits<float>::quiet_NaN(),
+        std::numeric_limits<float>::infinity(),
+        -std::numeric_limits<float>::infinity(),
+        0.25f
+    };
+    for (const float sample : invalidInputs) {
+        float dry = 0.0f;
+        const float wet = oversampled.processSample(sample, 16.0f, dry);
+        if (!std::isfinite(wet) || !std::isfinite(dry))
+            return fail("Oversampler non-finite input containment test failed");
+    }
+    for (int n = 0; n < 64; ++n) {
+        float dry = 0.0f;
+        const float wet = oversampled.processSample(0.0f, 16.0f, dry);
+        if (!std::isfinite(wet) || !std::isfinite(dry))
+            return fail("Oversampler FIR recovery after invalid input test failed");
+    }
+
     return 0;
 }
